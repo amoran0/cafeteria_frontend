@@ -5,14 +5,6 @@
   <h2 class="t-titulo-3">Tus datos</h2>
 
   <label class="campo">
-    <span class="t-etiqueta">Nombre</span>
-    <input class="entrada" type="text" formControlName="nombre" autocomplete="name" [class.es-invalido]="campoInvalido('nombre')" />
-    @if (campoInvalido('nombre')) {
-      <span class="error-campo">Escribe tu nombre (entre 2 y 60 caracteres).</span>
-    }
-  </label>
-
-  <label class="campo">
     <span class="t-etiqueta">Email</span>
     <input class="entrada" type="email" formControlName="email" autocomplete="email" [class.es-invalido]="campoInvalido('email')" />
     @if (campoInvalido('email')) {
@@ -21,11 +13,11 @@
   </label>
 
   <label class="campo">
-    <span class="t-etiqueta">DNI</span>
+    <span class="t-etiqueta">DNI (Opcional, solo socios de FitZone)</span>
     <input class="entrada" type="text" formControlName="dni" autocomplete="off" placeholder="12345678Z"
       [class.es-invalido]="campoInvalido('dni')" />
     @if (campoInvalido('dni')) {
-      <span class="error-campo">Introduce un DNI válido (8 números y la letra).</span>
+      <span class="error-campo">Introduce un DNI válido .</span>
     }
   </label>
 

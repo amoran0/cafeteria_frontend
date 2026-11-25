@@ -21,9 +21,11 @@ export interface UsuarioSimulado {
 export interface ClienteSimulado {
   id: string;
   usuarioId: string;
-  nombre: string;
+  /** Opcional: el registro ya no lo pide (se muestra la parte del email antes de la @). */
+  nombre?: string;
   email: string;
-  dni: string;
+  /** Opcional: solo socios FitZone. */
+  dni?: string;
 }
 
 export interface CategoriaSimulada {

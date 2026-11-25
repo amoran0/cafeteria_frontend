@@ -572,19 +572,18 @@ function login(cuerpo: LoginPeticionApi): SesionApi {
 
 function registro(cuerpo: RegistroPeticionApi): SesionApi {
   validar({
-    nombre: estaVacio(cuerpo?.nombre) && 'El nombre es obligatorio',
     email: !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cuerpo?.email ?? '') && 'El email no tiene un formato válido',
-    dni: !esDniValido(cuerpo?.dni ?? '') && 'El DNI no es válido',
+    dni: !estaVacio(cuerpo?.dni) && !esDniValido(cuerpo!.dni!) && 'El DNI no es válido',
     contrasena: (cuerpo?.contrasena ?? '').length < 8 && 'La contraseña debe tener al menos 8 caracteres',
   });
   const email = cuerpo.email.trim().toLowerCase();
-  const dni = cuerpo.dni.trim().toUpperCase();
+  const dni = cuerpo.dni?.trim().toUpperCase() || undefined;
   if (bd.usuarios.some((usuario) => usuario.email.toLowerCase() === email))
     throw duplicado('Ya existe una cuenta con ese email.');
-  if (bd.clientes.some((cliente) => cliente.dni === dni)) throw duplicado('Ya existe un cliente con ese DNI.');
+  if (dni && bd.clientes.some((cliente) => cliente.dni === dni)) throw duplicado('Ya existe un cliente con ese DNI.');
   const usuario: UsuarioSimulado = { id: uuid(), rol: 'CLIENTE', email, contrasena: cuerpo.contrasena };
   bd.usuarios.push(usuario);
-  bd.clientes.push({ id: uuid(), usuarioId: usuario.id, nombre: cuerpo.nombre.trim(), email, dni });
+  bd.clientes.push({ id: uuid(), usuarioId: usuario.id, email, dni });
   return sesionDe(usuario);
 }
 

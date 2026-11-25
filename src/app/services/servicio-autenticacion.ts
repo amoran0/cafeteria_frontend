@@ -51,11 +51,12 @@ export class ServicioAutenticacion {
 
   /** `POST /auth/registro`: crea una cuenta de CLIENTE y deja la sesión iniciada. Email o DNI repetidos → 409. */
   registrar(datos: DatosRegistro): Observable<Sesion> {
+    const dniNormalizado = datos.dni.trim().toUpperCase();
     const cuerpo: RegistroPeticionApi = {
-      nombre: datos.nombre.trim(),
       email: datos.email.trim().toLowerCase(),
-      dni: datos.dni.trim().toUpperCase(),
       contrasena: datos.contrasena,
+      // El DNI es opcional: si viene vacío no se envía.
+      ...(dniNormalizado && { dni: dniNormalizado }),
     };
     return this.api.crear<SesionApi>('/auth/registro', cuerpo).pipe(
       map(mapearSesion),

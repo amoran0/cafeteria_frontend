@@ -24,6 +24,6 @@ export interface Credenciales {
 
 /** Datos que se envían para crear una cuenta de cliente. */
 export interface DatosRegistro extends Credenciales {
-  nombre: string;
+  /** Opcional: vacío si el cliente no es socio FitZone. */
   dni: string;
 }

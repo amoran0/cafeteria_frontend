@@ -35,15 +35,12 @@ export class PaginaRegistro {
 
   protected readonly formulario = inject(FormBuilder).nonNullable.group(
     {
-      nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(60)]],
       email: ['', [Validators.required, Validators.email]],
+      // Opcional: solo lo rellenan los socios de FitZone. Si se escribe, tiene que ser válido.
       dni: [
         '',
-        [
-          Validators.required,
-          (control: AbstractControl) =>
-            control.value && !esDniValido(control.value) ? { dni: true } : null,
-        ],
+        (control: AbstractControl) =>
+          control.value && !esDniValido(control.value) ? { dni: true } : null,
       ],
       contrasena: [
         '',
@@ -72,8 +69,8 @@ export class PaginaRegistro {
     }
     this.enviando.set(true);
     this.error.set(null);
-    const { nombre, email, dni, contrasena } = this.formulario.getRawValue();
-    this.autenticacion.registrar({ nombre, email, dni, contrasena }).subscribe({
+    const { email, dni, contrasena } = this.formulario.getRawValue();
+    this.autenticacion.registrar({ email, dni, contrasena }).subscribe({
       next: (sesion) => this.enrutador.navigateByUrl(INICIO_POR_ROL[sesion.usuario.rol]),
       error: (errorRegistro: Error) => {
         this.error.set(errorRegistro.message || 'No se ha podido crear la cuenta.');

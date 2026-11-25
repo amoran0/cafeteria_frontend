@@ -215,8 +215,8 @@ export interface LoginPeticionApi {
 }
 
 export interface RegistroPeticionApi {
-  nombre: string;
   email: string;
-  dni: string;
+  /** Opcional: solo socios FitZone. */
+  dni?: string;
   contrasena: string;
 }
