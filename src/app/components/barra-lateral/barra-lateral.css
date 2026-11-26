@@ -167,19 +167,6 @@
   line-height: 1.35;
   color: var(--color-barra-lateral-suave);
 }
-.local__punto {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  margin-top: 5px;
-  border-radius: 50%;
-  background: #7fc29b;
-  box-shadow: 0 0 0 3px rgba(127, 194, 155, 0.18);
-}
-.local__estado.esta-cerrado .local__punto {
-  background: #e07a6e;
-  box-shadow: 0 0 0 3px rgba(224, 122, 110, 0.18);
-}
 
 .sesion {
   display: flex;

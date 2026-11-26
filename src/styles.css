@@ -341,12 +341,6 @@ textarea {
   color: var(--color-acento);
   font-weight: 700;
 }
-.chip__punto {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-}
 
 /* ---------- Formularios ---------- */
 .campo {
@@ -473,21 +467,13 @@ textarea {
 }
 
 /* ---------- Insignias de estado ---------- */
-/* Texto en negrita con el color del estado y un punto delante, sin fondo. */
+/* Texto en negrita con el color del estado, sin fondo. */
 .insignia {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   font: 700 14px/1.2 var(--fuente-sans);
   white-space: nowrap;
-}
-.insignia::before {
-  content: '';
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: currentColor;
 }
 .insignia--exito {
   color: var(--color-exito);

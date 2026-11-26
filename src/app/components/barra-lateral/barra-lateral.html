@@ -36,7 +36,6 @@
     <span class="t-etiqueta local__etiqueta">Local</span>
     <strong>{{ negocio.local }}</strong>
     <span class="local__estado" [class.esta-cerrado]="!localAbierto">
-      <span class="local__punto"></span>
       {{ localAbierto ? 'Abierto · hasta ' + negocio.apertura.hasta : 'Cerrado · abre a las ' + negocio.apertura.desde }}
     </span>
   </div>

@@ -3,8 +3,6 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
 export interface OpcionFiltro<T extends string = string> {
   valor: T;
   texto: string;
-  /** Color del punto indicador (opcional). */
-  punto?: string;
 }
 
 /** Grupo de botones-filtro de selección única. Uso: `<app-grupo-filtros [opciones]="..." [(valor)]="filtro" />` */
@@ -22,9 +20,6 @@ export interface OpcionFiltro<T extends string = string> {
           [attr.aria-checked]="valor() === opcion.valor"
           (click)="valor.set(opcion.valor)"
         >
-          @if (opcion.punto) {
-            <span class="chip__punto" [style.color]="opcion.punto"></span>
-          }
           {{ opcion.texto }}
         </button>
       }
