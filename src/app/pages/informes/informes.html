@@ -26,9 +26,12 @@
         <span class="t-etiqueta">Día</span>
         <input #campoDia class="entrada" type="date" [value]="diaSeleccionado()" [max]="diaSeleccionado()" />
       </label>
-      <button class="boton boton--primario" type="submit"><app-icono nombre="circulo-confirmacion" /> Aplicar</button>
+      <button class="boton boton--primario" type="submit">Aplicar</button>
     </form>
 
+    @if (!hayVentas()) {
+      <p class="atenuado">Aún no hay ventas este día.</p>
+    } @else {
     <div class="grafico" role="img" [attr.aria-label]="'Ventas por franja horaria del ' + formatearFecha(diaSeleccionado())">
       @for (franja of ventasPorFranja(); track franja.hora) {
         <div class="grafico__columna">
@@ -38,6 +41,7 @@
         </div>
       }
     </div>
+    }
     @if (metricas(); as metricasDia) {
       <p class="nota">Total del día: {{ metricasDia.ventas | euro }} · solo pedidos entregados</p>
     }
@@ -57,7 +61,7 @@
         <span class="t-etiqueta">Hasta</span>
         <input #campoHasta class="entrada" type="date" [value]="rangoHasta()" />
       </label>
-      <button class="boton boton--primario" type="submit" aria-label="Aplicar rango"><app-icono nombre="circulo-confirmacion" /> Aplicar</button>
+      <button class="boton boton--primario" type="submit" aria-label="Aplicar rango">Aplicar</button>
     </form>
 
     <ol class="ranking">
@@ -78,6 +82,8 @@
             </div>
           </div>
         </li>
+      } @empty {
+        <li class="atenuado">No hay productos vendidos en estas fechas.</li>
       }
     </ol>
   </section>

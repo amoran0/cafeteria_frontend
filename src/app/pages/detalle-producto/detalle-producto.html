@@ -1,4 +1,4 @@
-<app-cabecera-pagina titulo="Detalle del producto" subtitulo="Toda la información para elegir con tranquilidad.">
+<app-cabecera-pagina titulo="Detalle del producto">
   <a class="boton boton--secundario" routerLink="/carta"><app-icono nombre="flecha-izquierda" /> Volver a la carta</a>
 </app-cabecera-pagina>
 
@@ -50,12 +50,17 @@
         </app-aviso>
         <button type="button" class="boton" disabled><app-icono nombre="bolsa-compra" /> No disponible</button>
       } @else {
-        <button type="button" class="boton boton--primario" (click)="anadirAlPedido()">
-          <app-icono nombre="bolsa-compra" />
-          {{ autenticacion.rol() === 'cliente' ? 'Añadir al pedido' : 'Accede para pedir' }}
-        </button>
+        <div class="fila">
+          <button type="button" class="boton boton--contorno" [class.esta-anadido]="anadido()" (click)="anadirAlPedido()">
+            <app-icono nombre="bolsa-compra" />
+            {{ anadido() ? 'Añadido' : autenticacion.rol() === 'cliente' ? 'Añadir al pedido' : 'Accede para pedir' }}
+          </button>
+          @if (anadido()) {
+            <a class="boton boton--discreto" routerLink="/pedido">Ver mi pedido</a>
+          }
+        </div>
         @if (mensajeAnadido(); as mensaje) {
-          <app-aviso tono="exito">{{ mensaje }} <a routerLink="/pedido">Ver mi pedido</a></app-aviso>
+          <app-aviso tono="advertencia">{{ mensaje }}</app-aviso>
         }
       }
     </article>

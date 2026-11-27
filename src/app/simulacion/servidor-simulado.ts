@@ -38,11 +38,9 @@ import {
 
 export interface PeticionSimulada {
   metodo: string;
-  /** Ruta sin la URL base ni la query, p. ej. `/productos/123`. */
   ruta: string;
   parametros: { get(nombre: string): string | null; getAll(nombre: string): string[] | null };
   cuerpo: unknown;
-  /** Cabecera `Authorization` recibida. */
   autorizacion: string | null;
 }
 
@@ -51,7 +49,6 @@ export interface RespuestaSimulada {
   cuerpo: unknown;
 }
 
-/** Error que el interceptor convierte en una respuesta HTTP con cuerpo `ProblemDetail`. */
 export class ErrorSimulado extends Error {
   constructor(
     readonly estado: number,
@@ -74,12 +71,8 @@ export class ErrorSimulado extends Error {
   }
 }
 
-// ─── Estado en memoria ──────────────────────────────────────────────────────
-
 const bd: BaseDatosSimulada = crearBaseDatosSimulada();
 const PREFIJO_TOKEN = 'simulado.';
-
-// ─── Utilidades ─────────────────────────────────────────────────────────────
 
 const redondear = (valor: number) => Math.round((valor + Number.EPSILON) * 100) / 100;
 const uuid = () => crypto.randomUUID();
@@ -89,7 +82,6 @@ function fechaLocal(fecha: Date): string {
   return `${fecha.getFullYear()}-${dosCifras(fecha.getMonth() + 1)}-${dosCifras(fecha.getDate())}`;
 }
 
-/** Formato de `LocalDateTime` de Java: `2026-11-13T16:25:29`. */
 function fechaHoraLocal(fecha: Date): string {
   return `${fechaLocal(fecha)}T${dosCifras(fecha.getHours())}:${dosCifras(fecha.getMinutes())}:${dosCifras(fecha.getSeconds())}`;
 }
@@ -99,7 +91,6 @@ const reglaNegocio = (detalle: string) => new ErrorSimulado(422, 'Regla de negoc
 const duplicado = (detalle: string) => new ErrorSimulado(409, 'Elemento duplicado', detalle);
 const parametroNoValido = (detalle: string) => new ErrorSimulado(400, 'Parámetro no válido', detalle);
 
-/** 400 con los mensajes por campo, como `MethodArgumentNotValidException` en el backend. */
 function validar(errores: Record<string, string | false>): void {
   const erroresReales = Object.fromEntries(
     Object.entries(errores).filter((entrada): entrada is [string, string] => !!entrada[1]),
@@ -120,8 +111,6 @@ function paginar<T>(elementos: T[], peticion: PeticionSimulada): PaginaApi<T> {
     page: { size, number, totalElements: elementos.length, totalPages },
   };
 }
-
-// ─── Seguridad (imita Spring Security + JWT) ────────────────────────────────
 
 function usuarioDeLaPeticion(peticion: PeticionSimulada): UsuarioSimulado | null {
   const token = peticion.autorizacion?.replace(/^Bearer\s+/, '') ?? '';
@@ -156,8 +145,6 @@ function sesionDe(usuario: UsuarioSimulado): SesionApi {
     },
   };
 }
-
-// ─── Conversión de tablas a DTO ─────────────────────────────────────────────
 
 function productoApi(producto: ProductoSimulado): ProductoApi {
   const { alergenosIds, ...resto } = producto;
@@ -198,8 +185,6 @@ function buscarProductoActivo(id: string): ProductoSimulado {
   if (!producto.activa) throw noEncontrado(`El producto con id ${id} está dado de baja (RN-01)`);
   return producto;
 }
-
-// ─── Productos, categorías y alérgenos ──────────────────────────────────────
 
 function listarProductos(peticion: PeticionSimulada): PaginaApi<ProductoApi> {
   const p = peticion.parametros;
@@ -270,8 +255,6 @@ function listarCategorias(): CategoriaListadoApi[] {
   }));
 }
 
-// ─── Cupones (RN-06) ────────────────────────────────────────────────────────
-
 function cuponValido(codigo: string, subtotal: number, email: string | null | undefined): CuponSimulado {
   const cupon = bd.cupones.find((cuponBuscado) => cuponBuscado.codigo.toUpperCase() === codigo.trim().toUpperCase());
   if (!cupon) throw noEncontrado(`No existe ningún cupón con el código '${codigo}' (RN-06)`);
@@ -333,8 +316,6 @@ function guardarCupon(cupon: CuponSimulado, cuerpo: CuponPeticionApi): CuponApi 
   });
   return cuponApi(cupon);
 }
-
-// ─── Pedidos (RN-01 … RN-09) ────────────────────────────────────────────────
 
 const TRANSICIONES: Record<EstadoPedidoApi, EstadoPedidoApi[]> = {
   PENDIENTE: ['EN_PREPARACION', 'CANCELADO'],
@@ -432,7 +413,6 @@ function buscarPedido(id: string): PedidoSimulado {
   return pedido;
 }
 
-/** Un cliente solo puede ver (y cancelar) sus propios pedidos. */
 function comprobarPropietario(usuario: UsuarioSimulado, pedido: PedidoSimulado): void {
   if (usuario.rol === 'CLIENTE' && clienteDeUsuario(usuario)?.id !== pedido.clienteId)
     throw new ErrorSimulado(403, 'Acceso denegado', 'Solo puedes consultar tus propios pedidos');
@@ -484,8 +464,6 @@ function cambiarEstadoPedido(id: string, cuerpo: { estado?: string }): PedidoApi
   pedido.estado = nuevo;
   return pedidoApi(pedido);
 }
-
-// ─── Informes (RN-10: solo ENTREGADO) ───────────────────────────────────────
 
 function fechaObligatoria(peticion: PeticionSimulada, nombre: string): string {
   const valor = peticion.parametros.get(nombre);
@@ -548,8 +526,6 @@ function productosTop(peticion: PeticionSimulada): ProductoTopApi[] {
     .slice(0, limite);
 }
 
-// ─── Autenticación ──────────────────────────────────────────────────────────
-
 const LETRAS_DNI = 'TRWAGMYFPDXBNJZSQVHLCKE';
 const esDniValido = (dni: string) => {
   const partes = /^(\d{8})([A-Z])$/.exec(dni.trim().toUpperCase());
@@ -587,8 +563,6 @@ function registro(cuerpo: RegistroPeticionApi): SesionApi {
   return sesionDe(usuario);
 }
 
-// ─── Enrutador ──────────────────────────────────────────────────────────────
-
 type Manejador = (peticion: PeticionSimulada, parametrosRuta: string[]) => RespuestaSimulada;
 
 const ok = (cuerpo: unknown): RespuestaSimulada => ({ estado: 200, cuerpo });
@@ -597,12 +571,10 @@ const sinContenido = (): RespuestaSimulada => ({ estado: 204, cuerpo: null });
 
 const ID = '([^/]+)';
 const RUTAS: [metodo: string, patron: RegExp, manejador: Manejador][] = [
-  // Autenticación
   ['POST', /^\/auth\/login$/, (p) => ok(login(p.cuerpo as LoginPeticionApi))],
   ['POST', /^\/auth\/registro$/, (p) => creado(registro(p.cuerpo as RegistroPeticionApi))],
   ['GET', /^\/auth\/me$/, (p) => ok(sesionDe(exigirRol(p)).usuario)],
 
-  // Productos (1–6)
   ['GET', /^\/productos$/, (p) => ok(listarProductos(p))],
   ['GET', new RegExp(`^/productos/${ID}$`), (_p, [id]) => ok(productoApi(buscarProductoActivo(id)))],
   ['POST', /^\/productos$/, (p) => {
@@ -630,7 +602,6 @@ const RUTAS: [metodo: string, patron: RegExp, manejador: Manejador][] = [
     return sinContenido();
   }],
 
-  // Alérgenos (NUEVO)
   ['GET', /^\/alergenos$/, () => ok(bd.alergenos)],
   ['POST', /^\/alergenos$/, (p) => {
     exigirRol(p, 'ADMIN');
@@ -643,7 +614,6 @@ const RUTAS: [metodo: string, patron: RegExp, manejador: Manejador][] = [
     return creado(alergeno);
   }],
 
-  // Categorías (7–8 + NUEVO)
   ['GET', /^\/categorias$/, () => ok(listarCategorias())],
   ['POST', /^\/categorias$/, (p) => {
     exigirRol(p, 'ADMIN');
@@ -676,7 +646,6 @@ const RUTAS: [metodo: string, patron: RegExp, manejador: Manejador][] = [
     return ok(categoria);
   }],
 
-  // Pedidos (9–12)
   ['POST', /^\/pedidos$/, (p) => creado(crearPedido(exigirRol(p, 'BARISTA', 'CLIENTE'), p.cuerpo as PedidoPeticionApi))],
   ['GET', /^\/pedidos$/, (p) => ok(listarPedidos(exigirRol(p, 'ADMIN', 'BARISTA', 'CLIENTE'), p))],
   ['GET', new RegExp(`^/pedidos/${ID}$`), (p, [id]) => {
@@ -688,7 +657,6 @@ const RUTAS: [metodo: string, patron: RegExp, manejador: Manejador][] = [
   ['PATCH', new RegExp(`^/pedidos/${ID}/estado$`), (p, [id]) =>
     (exigirRol(p, 'ADMIN', 'BARISTA'), ok(cambiarEstadoPedido(id, p.cuerpo as { estado?: string })))],
 
-  // Cupones (13–14 + NUEVO)
   ['POST', /^\/cupones\/validar$/, (p) => {
     exigirRol(p);
     const cuerpo = (p.cuerpo ?? {}) as ValidacionCuponPeticionApi;
@@ -729,13 +697,11 @@ const RUTAS: [metodo: string, patron: RegExp, manejador: Manejador][] = [
     return sinContenido();
   }],
 
-  // Informes (15–16 + NUEVO)
   ['GET', /^\/informes\/ventas-dia$/, (p) => (exigirRol(p, 'ADMIN'), ok(ventasDia(p)))],
   ['GET', /^\/informes\/ventas-franja$/, (p) => (exigirRol(p, 'ADMIN'), ok(ventasFranja(p)))],
   ['GET', /^\/informes\/productos-top$/, (p) => (exigirRol(p, 'ADMIN'), ok(productosTop(p)))],
 ];
 
-/** Atiende una petición como lo haría la API. Lanza `ErrorSimulado` para las respuestas de error. */
 export function atenderPeticion(peticion: PeticionSimulada): RespuestaSimulada {
   const rutasCoincidentes = RUTAS.filter(([, patron]) => patron.test(peticion.ruta));
   if (!rutasCoincidentes.length)

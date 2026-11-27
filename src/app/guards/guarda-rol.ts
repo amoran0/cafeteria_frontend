@@ -4,8 +4,7 @@ import { Rol } from '../models/usuario';
 import { ServicioAutenticacion, INICIO_POR_ROL } from '../services/servicio-autenticacion';
 
 /**
- * Protege rutas por sesión y rol. Uso en la ruta:
- * `canActivate: [guardaPorRol], data: { roles: ['admin'] }`
+ * Protege rutas por sesión y rol.
  * - Sin sesión: envía a /acceder y recuerda la URL de destino (`?volver=`).
  * - Con otro rol: envía a la página de inicio de su rol.
  */

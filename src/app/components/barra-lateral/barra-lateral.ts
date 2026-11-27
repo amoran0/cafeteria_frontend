@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Rol } from '../../models/usuario';
 import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioPedidos } from '../../services/servicio-pedidos';
+import { ServicioCarrito } from '../../services/servicio-carrito';
 import { NEGOCIO, estaAbierto } from '../../utils/negocio';
 import { Icono, NombreIcono } from '../icono/icono';
 
@@ -12,7 +13,6 @@ interface ConfiguracionRol {
   menu: { texto: string; ruta: string }[];
 }
 
-/** Etiqueta, icono y menú de cada uno de los 3 roles. */
 const CONFIGURACION_POR_ROL: Record<Rol, ConfiguracionRol> = {
   publico: {
     etiqueta: 'Público',
@@ -29,7 +29,7 @@ const CONFIGURACION_POR_ROL: Record<Rol, ConfiguracionRol> = {
     icono: 'usuario',
     menu: [
       { texto: 'Carta', ruta: '/carta' },
-      { texto: 'Nuevo pedido', ruta: '/pedido' },
+      { texto: 'Mi pedido', ruta: '/pedido' },
       { texto: 'Mis pedidos', ruta: '/mis-pedidos' },
       { texto: 'Mi perfil', ruta: '/perfil' },
     ],
@@ -65,17 +65,15 @@ const CONFIGURACION_POR_ROL: Record<Rol, ConfiguracionRol> = {
 export class BarraLateral {
   protected readonly autenticacion = inject(ServicioAutenticacion);
   private readonly servicioPedidos = inject(ServicioPedidos);
+  protected readonly servicioCarrito = inject(ServicioCarrito);
 
   protected readonly negocio = NEGOCIO;
   protected readonly localAbierto = estaAbierto();
   protected readonly configuracionRol = computed(
     () => CONFIGURACION_POR_ROL[this.autenticacion.rol()],
   );
-  protected readonly siguienteTurno = computed(() => {
-    const ultimoTurno = Math.max(
-      0,
-      ...this.servicioPedidos.cola().map((pedido) => Number(pedido.turno.slice(2)) || 0),
-    );
-    return `A-${ultimoTurno + 1}`;
-  });
+  /** RN-09: el número de turno es el número de pedidos creados ese día más uno. */
+  protected readonly siguienteTurno = computed(
+    () => `Turno ${this.servicioPedidos.pedidosDeHoy().length + 1}`,
+  );
 }

@@ -2,19 +2,14 @@ import { GrupoCarta } from '../models/producto';
 import { ParametrosConsulta } from '../services/servicio-api';
 import { categoriasDelGrupo } from './presentacion';
 
-/** Filtros que el cliente puede aplicar en la carta. */
 export interface FiltrosCarta {
   texto: string;
-  /** Grupo de categoría (`cafe`, `comida`, `frios`) o `todos`. */
   grupo: string;
-  /** `disponible`, `agotado` o `todos`. */
   estado: string;
   precioMaximo: number;
-  /** Nombres de los alérgenos que el cliente quiere evitar. */
   alergenosExcluidos: string[];
 }
 
-/** Datos del catálogo necesarios para traducir los filtros de pantalla a ids de la API. */
 export interface CatalogoFiltros {
   idsCategorias: string[];
   idAlergenoPorNombre: Map<string, string>;

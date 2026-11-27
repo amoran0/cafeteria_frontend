@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Producto } from '../../models/producto';
 import { PipeEuro } from '../../utils/pipe-euro';
 import { listaAlergenos } from '../../utils/formato';
 import { EtiquetaEstado } from '../etiqueta-estado/etiqueta-estado';
+import { Icono } from '../icono/icono';
+import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
+import { ServicioCarrito } from '../../services/servicio-carrito';
 
-/** Tarjeta de producto de la carta. Enlaza al detalle. */
 @Component({
   selector: 'app-tarjeta-producto',
-  imports: [RouterLink, PipeEuro, EtiquetaEstado],
+  imports: [RouterLink, PipeEuro, EtiquetaEstado, Icono],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="tarjeta-producto tarjeta" [routerLink]="['/carta', producto().id]" [class.esta-agotado]="producto().estado !== 'disponible'">
@@ -31,14 +33,17 @@ import { EtiquetaEstado } from '../etiqueta-estado/etiqueta-estado';
         <p class="t-leyenda atenuado">Alérgenos: {{ textoAlergenos() }}</p>
       </div>
     </a>
+    @if (autenticacion.rol() === 'cliente' && producto().estado === 'disponible') {
+      <button type="button" class="boton boton--contorno tarjeta-producto__anadir" [class.esta-anadido]="anadido()" (click)="anadirAlPedido()">
+        <app-icono nombre="bolsa-compra" /> {{ anadido() ? 'Añadido' : 'Añadir al pedido' }}
+      </button>
+    }
   `,
   styles: `
-    :host { display: block; }
-    /* Tarjeta de la carta: foto, nombre a la izquierda y precio a la derecha. */
-    .tarjeta-producto { display: flex; flex-direction: column; height: 100%; padding: 0; overflow: visible; background: transparent; border: 0; border-radius: 0; box-shadow: none; text-decoration: none; color: inherit; }
+    :host { display: flex; flex-direction: column; height: 100%; }
+    .tarjeta-producto { display: flex; flex-direction: column; flex: 1; padding: 0; overflow: visible; background: transparent; border: 0; border-radius: 0; box-shadow: none; text-decoration: none; color: inherit; }
     .tarjeta-producto__imagen { aspect-ratio: 3 / 2; background: var(--color-arena); border-radius: var(--radio-tarjeta); overflow: hidden; box-shadow: var(--sombra-tarjeta); }
-    .tarjeta-producto__imagen img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--curva-salida); }
-    /* Sin foto: un plato dibujado con un aro fino en lugar de un hueco vacío. */
+    .tarjeta-producto__imagen img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--curva-salida); }
     .tarjeta-producto__sin-imagen {
       height: 100%;
       background:
@@ -48,6 +53,7 @@ import { EtiquetaEstado } from '../etiqueta-estado/etiqueta-estado';
     .esta-agotado .tarjeta-producto__imagen { filter: grayscale(.85); opacity: .7; }
     .esta-agotado .tarjeta-producto__sin-imagen { opacity: .5; }
     .tarjeta-producto__informacion { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 16px 2px 28px; text-align: left; }
+    .tarjeta-producto__anadir { width: 100%; margin: -12px 0 28px; }
     /* Con nombres de dos líneas, el precio se alinea con la última línea. */
     .tarjeta-producto__titulo { display: flex; align-items: last baseline; justify-content: space-between; gap: 12px; }
     .tarjeta-producto__titulo h3 { min-width: 0; }
@@ -63,7 +69,15 @@ import { EtiquetaEstado } from '../etiqueta-estado/etiqueta-estado';
 export class TarjetaProducto {
   readonly producto = input.required<Producto>();
   readonly nombreCategoria = input('');
-  /** Se activa si la foto no carga, para mostrar el fondo liso. */
+  protected readonly autenticacion = inject(ServicioAutenticacion);
+  protected readonly servicioCarrito = inject(ServicioCarrito);
   protected readonly imagenNoDisponible = signal(false);
   protected textoAlergenos = () => listaAlergenos(this.producto().alergenos);
+  protected readonly anadido = signal(false);
+
+  protected anadirAlPedido(): void {
+    if (!this.servicioCarrito.anadir(this.producto())) return;
+    this.anadido.set(true);
+    setTimeout(() => this.anadido.set(false), 900);
+  }
 }

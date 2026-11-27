@@ -7,10 +7,9 @@ import { ServicioApi } from './servicio-api';
 import { ServicioAutenticacion } from './servicio-autenticacion';
 import { ServicioCarrito } from './servicio-carrito';
 import { estadoPedidoAApi, mapearPagina, mapearPedido } from '../utils/mapeadores';
+import { fechaHoyIso } from '../utils/formato';
 
-/** Estados de un pedido que todavía no se ha entregado ni cancelado. */
 const ESTADOS_EN_CURSO: EstadoPedido[] = ['pendiente', 'en_preparacion', 'listo'];
-/** Pedidos que se piden por consulta (los más recientes primero). */
 const TAMANO_LISTADO_PEDIDOS = 100;
 
 @Injectable({ providedIn: 'root' })
@@ -33,7 +32,11 @@ export class ServicioPedidos {
     () => this.misPedidos().find((pedido) => ESTADOS_EN_CURSO.includes(pedido.estado)) ?? null,
   );
 
-  /** Cola del barista: primero por estado, después por antigüedad. */
+  /** Pedidos creados hoy (en cualquier estado); sirven para calcular el turno (RN-09). */
+  readonly pedidosDeHoy = computed(() =>
+    this.todosLosPedidos().filter((pedido) => pedido.fecha.startsWith(fechaHoyIso())),
+  );
+
   readonly cola = computed(() =>
     this.todosLosPedidos()
       .filter((pedido) => ESTADOS_EN_CURSO.includes(pedido.estado))
@@ -93,10 +96,6 @@ export class ServicioPedidos {
       });
   }
 
-  /**
-   * Historial del cliente paginado en la API: `GET /pedidos?clienteId=…&page=…&size=…&sort=fecha,desc`
-   * (endpoint 11, Q6). La API además limita a un cliente a sus propios pedidos con el token.
-   */
   buscarMisPedidos(pagina: number, tamanoPagina: number): Observable<PaginaResultados<Pedido>> {
     const clienteId = this.autenticacion.usuario()?.clienteId;
     if (!clienteId)

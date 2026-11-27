@@ -12,14 +12,11 @@ import { redondear } from '../utils/calculos';
 export abstract class Descuento {
   protected constructor(
     readonly tipo: TipoDescuento,
-    /** Texto corto con el origen del descuento (p. ej. «Cupón BIENVENIDA»). */
     protected readonly origen: string,
   ) {}
 
-  /** Importe bruto del descuento para un subtotal, antes de limitarlo. */
   protected abstract calcularImporte(subtotal: number): number;
 
-  /** Descripción del valor del descuento («10 %», «2,00 €»…). */
   abstract describir(): string;
 
   /** Importe final: redondeado a céntimos y nunca mayor que el subtotal ni negativo. */
@@ -27,7 +24,6 @@ export abstract class Descuento {
     return Math.min(Math.max(0, redondear(this.calcularImporte(subtotal))), subtotal);
   }
 
-  /** Convierte el descuento en el objeto que viaja en el pedido. */
   aplicar(subtotal: number): DescuentoAplicado {
     return {
       tipo: this.tipo,
@@ -37,7 +33,6 @@ export abstract class Descuento {
   }
 }
 
-/** Descuento proporcional al subtotal (10 = 10 %). */
 export class DescuentoPorcentaje extends Descuento {
   constructor(
     origen: string,
@@ -56,7 +51,6 @@ export class DescuentoPorcentaje extends Descuento {
   }
 }
 
-/** Descuento de una cantidad fija en euros. */
 export class DescuentoImporteFijo extends Descuento {
   constructor(
     origen: string,
@@ -74,16 +68,13 @@ export class DescuentoImporteFijo extends Descuento {
   }
 }
 
-/** Ventaja de los socios del gimnasio FitZone: un porcentaje fijo identificado por su DNI. */
 export class DescuentoSocioFitZone extends DescuentoPorcentaje {
-  /** Porcentaje de descuento para socios del gimnasio. */
   static readonly PORCENTAJE = 10;
 
   constructor(private readonly dni: string) {
     super('Socio FitZone', DescuentoSocioFitZone.PORCENTAJE, 'socio');
   }
 
-  /** Sobrescribe la descripción para indicar el DNI parcialmente oculto. */
   override describir(): string {
     return `${super.describir()} · DNI ···${this.dni.slice(-4)}`;
   }

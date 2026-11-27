@@ -14,12 +14,12 @@ import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-ind
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
 import { CampoBusqueda } from '../../components/campo-busqueda/campo-busqueda';
 import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado';
+import { GrupoFiltros } from '../../components/grupo-filtros/grupo-filtros';
 import { Cupon } from '../../models/cupon';
 import { ServicioCupones } from '../../services/servicio-cupones';
 import { formatearEuros, formatearFechaCorta, fechaHoyIso } from '../../utils/formato';
 import { esCodigoCuponValido } from '../../utils/validaciones';
 
-/** Validador de grupo: fechas coherentes y email obligatorio si el cupón es personal. */
 function reglasCupon(grupoFormulario: AbstractControl): ValidationErrors | null {
   const { desde, hasta, destinatario, email } = grupoFormulario.value;
   const errores: ValidationErrors = {};
@@ -36,6 +36,7 @@ function reglasCupon(grupoFormulario: AbstractControl): ValidationErrors | null 
     TarjetaIndicador,
     CampoBusqueda,
     EtiquetaEstado,
+    GrupoFiltros,
     Aviso,
     Icono,
     RouterLink,
@@ -49,9 +50,14 @@ export class PaginaCupones {
   protected readonly formatearEuros = formatearEuros;
 
   protected readonly textoBusqueda = signal('');
+  protected readonly filtroVigencia = signal('todos');
+  protected readonly opcionesVigencia = [
+    { valor: 'todos', texto: 'Todos' },
+    { valor: 'vigentes', texto: 'Vigentes' },
+    { valor: 'caducados', texto: 'Caducados' },
+  ];
   protected readonly mensaje = signal<string | null>(null);
   protected readonly error = signal<string | null>(null);
-  /** Cupón que se está editando; `null` al crear uno nuevo. */
   protected readonly cuponEnEdicion = signal<Cupon | null>(null);
   protected readonly codigoEnEdicion = computed(() => this.cuponEnEdicion()?.codigo ?? null);
 
@@ -64,7 +70,13 @@ export class PaginaCupones {
           !busqueda ||
           cupon.codigo.includes(busqueda) ||
           cupon.descripcion.toUpperCase().includes(busqueda),
-      );
+      )
+      .filter((cupon) => {
+        const estado = this.servicioCupones.estado(cupon);
+        if (this.filtroVigencia() === 'vigentes') return estado === 'activo' || estado === 'personal';
+        if (this.filtroVigencia() === 'caducados') return estado === 'caducado';
+        return true;
+      });
   });
 
   protected readonly formulario = inject(FormBuilder).nonNullable.group(
@@ -101,7 +113,6 @@ export class PaginaCupones {
       : `Hasta ${formatearFechaCorta(cupon.hasta)}`;
   }
 
-  /** Carga un cupón existente en el formulario para modificarlo. */
   protected editarCupon(cupon: Cupon): void {
     this.mensaje.set(null);
     this.error.set(null);
@@ -129,7 +140,6 @@ export class PaginaCupones {
     this.irAlFormulario();
   }
 
-  /** Lleva el formulario a la vista (en pantallas estrechas queda debajo de la lista). */
   private irAlFormulario(): void {
     const formularioCupon = document.getElementById('nuevo-cupon');
     formularioCupon?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -177,7 +187,6 @@ export class PaginaCupones {
     });
   }
 
-  /** Mensaje de la última eliminación (éxito o error), mostrado sobre la lista. */
   protected readonly resultadoEliminacion = signal<ResultadoOperacion | null>(null);
 
   protected eliminarCupon(cupon: Cupon): void {

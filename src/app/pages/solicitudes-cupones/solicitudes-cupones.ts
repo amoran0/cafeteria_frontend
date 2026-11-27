@@ -8,7 +8,6 @@ import { ResultadoValidacion } from '../../models/cupon';
 import { ServicioCupones } from '../../services/servicio-cupones';
 import { formatearEuros, fechaHoyIso } from '../../utils/formato';
 
-/** Cupones generados a petición de CineTown y comprobador manual de cupones. */
 @Component({
   selector: 'app-pagina-solicitudes-cupones',
   imports: [ReactiveFormsModule, CabeceraPagina, Aviso, Icono, RouterLink],
@@ -37,7 +36,7 @@ export class PaginaSolicitudesCupones {
   protected readonly formularioComprobacion = this.constructorFormularios.group({
     codigo: ['MARTA5', Validators.required],
     importe: [18.5, [Validators.required, Validators.min(0)]],
-    email: ['marta.r@example.com', Validators.email],
+    email: ['', Validators.email],
   });
   protected readonly resultadoComprobacion = signal<
     (ResultadoValidacion & { total: number }) | null

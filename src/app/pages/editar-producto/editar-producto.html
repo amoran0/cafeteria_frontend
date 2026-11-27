@@ -1,4 +1,4 @@
-<app-cabecera-pagina titulo="Gestión de carta" subtitulo="Productos, categorías y alérgenos en un único espacio.">
+<app-cabecera-pagina titulo="Gestión de carta">
   <a class="boton boton--primario" routerLink="/admin/carta/nuevo"><app-icono nombre="mas" /> Nuevo producto</a>
 </app-cabecera-pagina>
 
@@ -110,7 +110,7 @@
       <button type="submit" class="boton boton--primario" [disabled]="guardando()">
         {{ guardando() ? 'Guardando…' : esNuevo() ? 'Crear producto' : 'Guardar cambios' }}
       </button>
-      <a class="boton boton--cancelar" routerLink="/admin/carta">Cancelar</a>
+      <a class="boton boton--secundario" routerLink="/admin/carta">Cancelar</a>
     </div>
   </form>
 
@@ -138,7 +138,7 @@
             <p>{{ productoActual.nombre }} desaparecerá de la carta y no podrá pedirse. Se conservará en los pedidos antiguos y en las ventas históricas.</p>
             <div class="fila">
               <button type="button" class="boton boton--peligro" (click)="retirarProducto()">Retirar producto</button>
-              <button type="button" class="boton boton--cancelar" (click)="pidiendoConfirmacionRetirada.set(false)">Cancelar</button>
+              <button type="button" class="boton boton--secundario" (click)="pidiendoConfirmacionRetirada.set(false)">Cancelar</button>
             </div>
           </div>
         } @else {

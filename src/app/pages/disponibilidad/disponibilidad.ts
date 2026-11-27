@@ -7,7 +7,6 @@ import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado
 import { EstadoProducto, Producto } from '../../models/producto';
 import { ServicioProductos } from '../../services/servicio-productos';
 
-/** El barista abre o agota productos sin tocar la carta administrativa. */
 @Component({
   selector: 'app-pagina-disponibilidad',
   imports: [CabeceraPagina, CampoBusqueda, EtiquetaEstado, Aviso, Icono],
@@ -20,7 +19,6 @@ export class PaginaDisponibilidad {
 
   protected readonly textoBusqueda = signal('');
   protected readonly categoriaSeleccionada = signal('');
-  /** Estado del cambio masivo pendiente de confirmar con un segundo clic. */
   protected readonly cambioMasivoPorConfirmar = signal<EstadoProducto | null>(null);
   protected readonly resultado = signal<ResultadoOperacion | null>(null);
 
@@ -50,12 +48,11 @@ export class PaginaDisponibilidad {
 
   protected cambiarEstado(producto: Producto, estado: EstadoProducto): void {
     this.servicioProductos.cambiarEstado([producto.id], estado).subscribe({
-      next: () => this.mostrarResultado('exito', `${producto.nombre} marcado como ${estado}.`),
+      next: () => this.resultado.set(null),
       error: (errorCambio: Error) => this.mostrarResultado('peligro', errorCambio.message),
     });
   }
 
-  /** Cambio masivo: requiere un segundo clic de confirmación. */
   protected cambiarEstadoMasivo(estado: EstadoProducto): void {
     if (this.cambioMasivoPorConfirmar() !== estado) {
       this.cambioMasivoPorConfirmar.set(estado);

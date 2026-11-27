@@ -3,7 +3,6 @@ import { delay, mergeMap, of, throwError, timer } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
 import { ErrorSimulado, atenderPeticion } from './servidor-simulado';
 
-/** Latencia simulada de red, para ver los estados de carga. */
 const LATENCIA_MS = 0;
 
 /**

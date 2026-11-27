@@ -1,8 +1,7 @@
 :host {
   display: block;
   background: var(--color-barra-lateral);
-  color: #fff;
-  /* Tpuntos sobre la barra lateral */
+  color: var(--color-texto-invertido);
   background-image: radial-gradient(rgba(232, 209, 167, 0.06) 1px, transparent 1px);
   background-size: 6px 6px;
 }
@@ -14,14 +13,13 @@
   flex-direction: column;
   gap: 28px;
   padding: 32px 22px 28px;
-  min-height: 100vh;
-  max-height: 100vh;
+  min-height: 100dvh;
+  max-height: 100dvh;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(232, 209, 167, 0.2) transparent;
 }
 
-/* Logo */
 .marca {
   display: flex;
   flex-direction: column;
@@ -52,7 +50,7 @@
   gap: 12px;
   padding: 0 4px;
   font: 700 16px var(--fuente-sans);
-  color: #fff;
+  color: var(--color-texto-invertido);
 }
 .rol > app-icono {
   align-items: center;
@@ -116,9 +114,11 @@
     background-color 0.18s ease,
     color 0.18s ease;
 }
-.menu__elemento:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .menu__elemento:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-texto-invertido);
+  }
 }
 .menu__elemento.esta-activo {
   background: rgba(232, 209, 167, 0.12);
@@ -128,19 +128,6 @@
 .menu__elemento:focus-visible {
   outline-color: var(--color-acento);
   outline-offset: -2px;
-}
-.menu__punto {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(211, 195, 180, 0.35);
-  transition:
-    background-color 0.18s ease,
-    transform 0.2s var(--curva-salida);
-}
-.menu__elemento.esta-activo .menu__punto {
-  background: var(--color-acento);
-  transform: scale(1.35);
 }
 
 .local {
@@ -194,9 +181,11 @@
     background-color 0.18s ease,
     color 0.18s ease;
 }
-.sesion__salir:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .sesion__salir:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--color-texto-invertido);
+  }
 }
 .sesion__salir:focus-visible {
   outline-color: var(--color-acento);

@@ -10,33 +10,26 @@
  * (ver README · «Endpoints pendientes en el backend»).
  */
 
-// ─── Comunes ────────────────────────────────────────────────────────────────
-
 /** `Page<T>` de Spring Data serializada con `PageSerializationMode.VIA_DTO`. */
 export interface PaginaApi<T> {
   content: T[];
   page: { size: number; number: number; totalElements: number; totalPages: number };
 }
 
-/** Cuerpo de todos los errores (RFC 7807 · `ProblemDetail`). */
 export interface ProblemaApi {
   status: number;
   title: string;
   detail: string;
   instance?: string;
   timestamp?: string;
-  /** Solo en los 400 de validación: campo → mensaje. */
   errores?: Record<string, string>;
 }
-
-// ─── Productos, categorías y alérgenos ──────────────────────────────────────
 
 export interface AlergenoApi {
   id: string;
   nombre: string;
 }
 
-/** `GET /productos`, `GET /productos/{id}` y respuesta de POST / PUT / PATCH. */
 export interface ProductoApi {
   id: string;
   categoriaId: string;
@@ -52,7 +45,6 @@ export interface ProductoApi {
   alergenos: AlergenoApi[];
 }
 
-/** Cuerpo de `POST /productos` y `PUT /productos/{id}`. */
 export interface ProductoPeticionApi {
   categoriaId: string;
   nombre: string;
@@ -73,14 +65,11 @@ export interface CategoriaListadoApi {
   cantidadProductosActivos: number;
 }
 
-/** Respuesta de `PATCH /categorias/{id}/disponibilidad` y de `POST /categorias` (NUEVO). */
 export interface CategoriaApi {
   id: string;
   nombre: string;
   disponible: boolean;
 }
-
-// ─── Pedidos ────────────────────────────────────────────────────────────────
 
 export type EstadoPedidoApi = 'PENDIENTE' | 'EN_PREPARACION' | 'LISTO' | 'ENTREGADO' | 'CANCELADO';
 
@@ -117,11 +106,8 @@ export interface PedidoPeticionApi {
   dniSocio?: string | null;
 }
 
-// ─── Cupones ────────────────────────────────────────────────────────────────
-
 export type TipoCuponApi = 'FIJO' | 'PORCENTAJE';
 
-/** Respuesta de `POST /cupones` y elementos de `GET /cupones` (NUEVO). */
 export interface CuponApi {
   id: string;
   codigo: string;
@@ -137,7 +123,6 @@ export interface CuponApi {
   usos?: number;
 }
 
-/** Cuerpo de `POST /cupones` y `PUT /cupones/{id}` (NUEVO). */
 export interface CuponPeticionApi {
   codigo: string;
   tipo: TipoCuponApi;
@@ -147,7 +132,6 @@ export interface CuponPeticionApi {
   fechaInicio?: string | null;
   fechaFin?: string | null;
   email?: string | null;
-  /** NUEVO: permite desactivar un cupón al editarlo. */
   activo?: boolean;
 }
 
@@ -163,19 +147,14 @@ export interface ValidacionCuponApi {
   total: number;
 }
 
-// ─── Informes (solo pedidos ENTREGADO, RN-10) ───────────────────────────────
-
-/** `GET /informes/ventas-dia?fecha=` */
 export interface VentasDiaApi {
   numeroPedidos: number;
   total: number;
   base: number;
   iva: number;
-  /** NUEVO: suma de descuentos aplicados ese día. */
   descuentos?: number;
 }
 
-/** `GET /informes/productos-top?desde=&hasta=&limite=` */
 export interface ProductoTopApi {
   productoId: string;
   nombre: string;
@@ -183,13 +162,10 @@ export interface ProductoTopApi {
   totalVendido: number;
 }
 
-/** NUEVO · `GET /informes/ventas-franja?fecha=` → una entrada por hora con ventas. */
 export interface VentaFranjaApi {
   hora: number;
   total: number;
 }
-
-// ─── Autenticación (NUEVO, con Spring Security + JWT) ───────────────────────
 
 export type RolApi = 'ADMIN' | 'BARISTA' | 'CLIENTE';
 
@@ -203,7 +179,6 @@ export interface UsuarioApi {
   dni: string | null;
 }
 
-/** Respuesta de `POST /auth/login` y `POST /auth/registro`. */
 export interface SesionApi {
   token: string;
   usuario: UsuarioApi;
@@ -216,7 +191,6 @@ export interface LoginPeticionApi {
 
 export interface RegistroPeticionApi {
   email: string;
-  /** Opcional: solo socios FitZone. */
   dni?: string;
   contrasena: string;
 }

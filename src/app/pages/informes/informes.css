@@ -21,6 +21,7 @@
   gap: 10px;
   height: 220px;
   padding-top: 20px;
+  overflow-x: auto;
 }
 .grafico__columna {
   flex: 1;
@@ -32,7 +33,7 @@
   gap: 6px;
 }
 .grafico__valor {
-  font: 700 11px var(--fuente-sans);
+  font: 700 12px var(--fuente-sans);
   white-space: nowrap;
 }
 .grafico__barra {
@@ -40,7 +41,6 @@
   min-height: 4px;
   border-radius: 8px 8px 4px 4px;
   background: var(--color-arena);
-  transition: height 0.3s ease;
 }
 .grafico__barra.es-maximo {
   background: var(--color-primario);
@@ -99,11 +99,15 @@
   }
 }
 
-/* Móvil: la gráfica se desplaza en horizontal dentro de su tarjeta (la página no). */
 @media (max-width: 600px) {
   .grafico {
-    overflow-x: auto;
     padding-bottom: 6px;
+  }
+  .filtro {
+    flex-wrap: wrap;
+  }
+  .filtro .campo {
+    flex-basis: 100%;
   }
   .grafico__columna {
     flex: 0 0 48px;

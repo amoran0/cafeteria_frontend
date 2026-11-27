@@ -3,7 +3,6 @@ import { Icono, NombreIcono } from '../icono/icono';
 
 export type TonoAviso = 'exito' | 'informacion' | 'peligro' | 'advertencia';
 
-/** Mensaje que se muestra tras una operación (verde si terminó bien, rojo si falló). */
 export interface ResultadoOperacion {
   tono: TonoAviso;
   texto: string;
@@ -16,7 +15,6 @@ const ICONO_POR_TONO: Record<TonoAviso, NombreIcono> = {
   advertencia: 'circulo-alerta',
 };
 
-/** Aviso con icono, título y texto  */
 @Component({
   selector: 'app-aviso',
   imports: [Icono],

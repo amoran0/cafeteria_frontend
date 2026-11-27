@@ -1,4 +1,3 @@
-/* Columna centrada con el formulario (y debajo, los accesos de demostración). */
 .acceso {
   max-width: 440px;
 }
@@ -20,8 +19,10 @@
   display: flex;
   flex-direction: column;
 }
-.demo:hover {
-  border-color: var(--color-texto-atenuado);
+@media (hover: hover) and (pointer: fine) {
+  .demo:hover {
+    border-color: var(--color-texto-atenuado);
+  }
 }
 .demo .insignia {
   width: 84px;

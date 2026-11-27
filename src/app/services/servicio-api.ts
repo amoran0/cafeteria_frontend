@@ -4,16 +4,11 @@ import { Observable, catchError, throwError } from 'rxjs';
 import { entorno } from '../../entornos/entorno';
 import { ProblemaApi } from '../models/api';
 
-/** Valores admitidos como parámetros de la URL (`?clave=valor`). */
 export type ParametrosConsulta = Record<
   string,
   string | number | boolean | (string | number)[] | null | undefined
 >;
 
-/**
- * Error de la API ya traducido para la interfaz: `message` es el texto para el usuario y
- * `errores` trae los mensajes por campo de los 400 de validación.
- */
 export class ErrorApi extends Error {
   constructor(
     message: string,
@@ -33,27 +28,22 @@ export class ErrorApi extends Error {
 export class ServicioApi {
   private readonly clienteHttp = inject(HttpClient);
 
-  /** GET: consulta un recurso. Los `parametros` viajan en la URL (filtros, paginación…). */
   obtener<T>(ruta: string, parametros?: ParametrosConsulta): Observable<T> {
     return this.pedir('GET', ruta, undefined, parametros);
   }
 
-  /** POST: crea un recurso. El cuerpo viaja en JSON. */
   crear<T>(ruta: string, cuerpo: unknown): Observable<T> {
     return this.pedir('POST', ruta, cuerpo);
   }
 
-  /** PUT: sustituye un recurso completo. */
   reemplazar<T>(ruta: string, cuerpo: unknown): Observable<T> {
     return this.pedir('PUT', ruta, cuerpo);
   }
 
-  /** PATCH: modifica parte de un recurso. */
   modificar<T>(ruta: string, cuerpo: unknown): Observable<T> {
     return this.pedir('PATCH', ruta, cuerpo);
   }
 
-  /** DELETE: elimina un recurso (la API responde 204 sin cuerpo). */
   eliminar(ruta: string): Observable<void> {
     return this.pedir<void>('DELETE', ruta);
   }

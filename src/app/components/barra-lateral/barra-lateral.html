@@ -18,7 +18,7 @@
   @if (autenticacion.rol() === 'barista') {
     <div class="turno">
       <span class="t-etiqueta">Número de turno diario</span>
-      <div class="turno__caja" title="Pedidos de hoy + 1">{{ siguienteTurno() }} · siguiente</div>
+      <div class="turno__caja" title="Pedidos de hoy + 1">Siguiente: {{ siguienteTurno() }}</div>
     </div>
   }
 
@@ -26,7 +26,8 @@
     @for (opcionMenu of configuracionRol().menu; track opcionMenu.ruta) {
       <li>
         <a class="menu__elemento" [routerLink]="opcionMenu.ruta" routerLinkActive="esta-activo" ariaCurrentWhenActive="page">
-          <span class="menu__punto"></span>{{ opcionMenu.texto }}
+          {{ opcionMenu.texto }}
+          @if (opcionMenu.ruta === '/pedido' && servicioCarrito.unidades()) { ({{ servicioCarrito.unidades() }}) }
         </a>
       </li>
     }

@@ -1,4 +1,4 @@
-<app-cabecera-pagina titulo="Mis pedidos" subtitulo="Solo tú puedes consultar el seguimiento y tu historial.">
+<app-cabecera-pagina titulo="Mis pedidos">
   <a class="boton boton--primario" routerLink="/carta"><app-icono nombre="mas" /> Nuevo pedido</a>
 </app-cabecera-pagina>
 
@@ -13,7 +13,7 @@
     <div class="tarjeta__cabecera">
       <div>
         <span class="t-etiqueta">Pedido #{{ pedidoActivo.codigo }} · hoy, {{ formatearHora(pedidoActivo.fecha) }}</span>
-        <h2 class="t-titulo-1">Turno {{ pedidoActivo.turno }}</h2>
+        <h2 class="t-titulo-1">{{ pedidoActivo.turno }}</h2>
       </div>
       <app-etiqueta-estado [estado]="pedidoActivo.estado" [texto]="pedidoActivo.estado === 'listo' ? 'Listo para recoger' : undefined" />
     </div>

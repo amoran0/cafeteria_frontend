@@ -10,7 +10,6 @@ export const NEGOCIO = {
   apertura: { desde: '08:00', hasta: '20:30' },
 } as const;
 
-/** ¿Está abierto ahora mismo? */
 export function estaAbierto(ahora = new Date()): boolean {
   const aMinutos = (hora: string) => {
     const [horas, minutos] = hora.split(':').map(Number);

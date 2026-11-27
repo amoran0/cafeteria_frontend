@@ -7,10 +7,8 @@ import { ServicioApi } from './servicio-api';
 import { guardarJson, leerJson } from '../utils/almacen';
 import { mapearSesion } from '../utils/mapeadores';
 
-/** Clave de localStorage donde se guarda la sesión. */
 const CLAVE_SESION_GUARDADA = 'tcr.sesion';
 
-/** Página de inicio de cada rol tras iniciar sesión. */
 export const INICIO_POR_ROL: Record<Rol, string> = {
   publico: '/carta',
   cliente: '/carta',
@@ -32,12 +30,10 @@ export class ServicioAutenticacion {
   private readonly sesion = signal(leerSesionGuardada());
 
   readonly usuario = computed(() => this.sesion()?.usuario ?? null);
-  /** Token JWT que el interceptor añade como `Authorization: Bearer …`. */
   readonly token = computed(() => this.sesion()?.token ?? null);
   readonly rol = computed<Rol>(() => this.sesion()?.usuario.rol ?? 'publico');
   readonly autenticado = computed(() => !!this.sesion());
 
-  /** `POST /auth/login` → `{ token, usuario }`. Con credenciales incorrectas la API responde 401. */
   iniciarSesion(credenciales: Credenciales): Observable<Sesion> {
     const cuerpo: LoginPeticionApi = {
       email: credenciales.email.trim().toLowerCase(),
@@ -49,13 +45,11 @@ export class ServicioAutenticacion {
     );
   }
 
-  /** `POST /auth/registro`: crea una cuenta de CLIENTE y deja la sesión iniciada. Email o DNI repetidos → 409. */
   registrar(datos: DatosRegistro): Observable<Sesion> {
     const dniNormalizado = datos.dni.trim().toUpperCase();
     const cuerpo: RegistroPeticionApi = {
       email: datos.email.trim().toLowerCase(),
       contrasena: datos.contrasena,
-      // El DNI es opcional: si viene vacío no se envía.
       ...(dniNormalizado && { dni: dniNormalizado }),
     };
     return this.api.crear<SesionApi>('/auth/registro', cuerpo).pipe(

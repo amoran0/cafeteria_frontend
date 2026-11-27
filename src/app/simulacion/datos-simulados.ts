@@ -9,8 +9,6 @@
  */
 import { AlergenoApi, CuponApi, EstadoPedidoApi, RolApi } from '../models/api';
 
-// ─── Tablas (forma de la BD, no de la respuesta) ────────────────────────────
-
 export interface UsuarioSimulado {
   id: string;
   rol: RolApi;
@@ -21,10 +19,8 @@ export interface UsuarioSimulado {
 export interface ClienteSimulado {
   id: string;
   usuarioId: string;
-  /** Opcional: el registro ya no lo pide (se muestra la parte del email antes de la @). */
   nombre?: string;
   email: string;
-  /** Opcional: solo socios FitZone. */
   dni?: string;
 }
 
@@ -74,7 +70,6 @@ export interface BaseDatosSimulada {
   pedidos: PedidoSimulado[];
 }
 
-/** DNI que el servicio de FitZone (simulado) reconoce como socios activos. */
 export const SOCIOS_FITZONE_ACTIVOS = ['99887766F', '33445566H'];
 
 const idUsuario = (n: number) => `a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a${n}`;
@@ -171,7 +166,6 @@ export function crearBaseDatosSimulada(): BaseDatosSimulada {
       pedido('03', '03', '05', 'ENTREGADO', '2026-10-04T10:00:00', 3, [7.7, 0.77, 6.93, 6.3, 0.63], [['06', 1, 4.9], ['09', 1, 2.8]]),
       pedido('04', '04', null, 'ENTREGADO', '2026-10-04T11:30:00', 4, [3, 0, 3, 2.73, 0.27], [['01', 2, 1.5]]),
       pedido('05', '05', null, 'CANCELADO', '2026-10-04T12:00:00', 5, [3.9, 0, 3.9, 3.55, 0.35], [['10', 1, 3.9]]),
-      // Pedido 6: descuento de socio FitZone (10 %), sin cupón
       pedido('06', '06', null, 'ENTREGADO', '2026-10-04T16:30:00', 6, [7, 0.7, 6.3, 5.73, 0.57], [['04', 1, 2.8], ['08', 1, 4.2]]),
       pedido('07', '07', null, 'EN_PREPARACION', '2026-10-04T17:15:00', 7, [3.8, 0, 3.8, 3.45, 0.35], [['03', 1, 3.8]]),
       pedido('08', '08', '01', 'PENDIENTE', '2026-10-04T17:30:00', 8, [6.8, 1, 5.8, 5.27, 0.53], [['05', 2, 2.5], ['02', 1, 1.8]]),

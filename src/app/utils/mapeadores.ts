@@ -25,8 +25,6 @@ import { grupoDeCategoria, imagenesDeProducto } from './presentacion';
  * Es el ÚNICO sitio que conoce los dos formatos: si la API cambia un nombre, se toca aquí.
  */
 
-// ─── Páginas ────────────────────────────────────────────────────────────────
-
 export function mapearPagina<A, B>(pagina: PaginaApi<A>, mapear: (dto: A) => B): PaginaResultados<B> {
   return {
     content: pagina.content.map(mapear),
@@ -36,8 +34,6 @@ export function mapearPagina<A, B>(pagina: PaginaApi<A>, mapear: (dto: A) => B):
     totalPages: Math.max(1, pagina.page.totalPages),
   };
 }
-
-// ─── Productos ──────────────────────────────────────────────────────────────
 
 /** `activa=false` → retirado (baja lógica) · `disponible=false` → agotado. */
 export function estadoDeProducto(dto: Pick<ProductoApi, 'activa' | 'disponible'>): EstadoProducto {
@@ -88,8 +84,6 @@ export function productoAPeticion(
   };
 }
 
-// ─── Categorías ─────────────────────────────────────────────────────────────
-
 export function mapearCategoriaListado(dto: CategoriaListadoApi): Categoria {
   return {
     id: dto.idCategoria,
@@ -109,8 +103,6 @@ export function mapearCategoria(dto: CategoriaApi, productosActivos = 0): Catego
     productosActivos,
   };
 }
-
-// ─── Pedidos ────────────────────────────────────────────────────────────────
 
 export function estadoPedidoAApi(estado: EstadoPedido): EstadoPedidoApi {
   return estado.toUpperCase() as EstadoPedidoApi;
@@ -149,9 +141,6 @@ export function mapearPedido(dto: PedidoApi): Pedido {
   };
 }
 
-// ─── Cupones ────────────────────────────────────────────────────────────────
-
-/** Texto resumen del cupón para los listados («10 % · todos · mín. 5,00 €»). */
 export function describirCupon(
   cupon: Pick<Cupon, 'tipo' | 'valor' | 'email' | 'minimoCompra'>,
 ): string {
@@ -193,9 +182,6 @@ export function cuponAPeticion(cupon: Cupon): CuponPeticionApi {
   };
 }
 
-// ─── Usuarios y sesión ──────────────────────────────────────────────────────
-
-/** Traduce el rol de la API (ADMIN, BARISTA, CLIENTE) al rol de la interfaz. Sin sesión, la interfaz usa 'publico'. */
 const ROL_DE_API: Record<RolApi, Usuario['rol']> = {
   ADMIN: 'admin',
   BARISTA: 'barista',

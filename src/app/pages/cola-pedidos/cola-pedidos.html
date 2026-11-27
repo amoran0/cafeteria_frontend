@@ -18,14 +18,14 @@
 
 <div class="indicadores">
   <app-tarjeta-indicador etiqueta="Pendientes" [valor]="servicioPedidos.cantidadPorEstado().pendiente"
-    [pista]="servicioPedidos.pendienteMasAntiguo() ? 'Más antiguo: ' + minutosEsperaMasAntiguo() + ' min' : 'Sin pendientes'" />
+    [pista]="servicioPedidos.pendienteMasAntiguo() ? 'Más antiguo: ' + formatearEspera(minutosEsperaMasAntiguo()) : 'Sin pendientes'" />
   <app-tarjeta-indicador etiqueta="En preparación" [valor]="servicioPedidos.cantidadPorEstado().en_preparacion" pista="En barra ahora" />
   <app-tarjeta-indicador etiqueta="Listos" [valor]="servicioPedidos.cantidadPorEstado().listo" pista="Esperando recogida" />
   <app-tarjeta-indicador etiqueta="Tiempo medio" valor="6:24" pista="−1:10 vs. ayer" />
 </div>
 
 @if (servicioPedidos.pendienteMasAntiguo(); as pendienteMasAntiguo) {
-  <app-aviso tono="peligro" titulo="Prioridad recomendada">
+  <app-aviso tono="advertencia" titulo="Prioridad recomendada">
     Prepara primero {{ pendienteMasAntiguo.turno }}: es el pedido pendiente más antiguo.
   </app-aviso>
 }
@@ -38,7 +38,7 @@
         <app-etiqueta-estado [estado]="pedido.estado" />
       </div>
       <span class="t-pequeno" [class.retrasado]="tieneEsperaAlta(pedido)" [class.atenuado]="!tieneEsperaAlta(pedido)">
-        {{ formatearHora(pedido.fecha) }}{{ tieneEsperaAlta(pedido) ? ' · espera alta (' + minutosDesde(pedido.fecha) + ' min)' : '' }}
+        {{ formatearHora(pedido.fecha) }}{{ tieneEsperaAlta(pedido) ? ' · espera alta (' + formatearEspera(minutosDesde(pedido.fecha)) + ')' : '' }}
       </span>
       <p>{{ resumenLineas(pedido.lineas) }}</p>
       <div class="fila etiquetas">
@@ -51,7 +51,7 @@
         @switch (pedido.estado) {
           @case ('pendiente') {
             <button type="button" class="boton boton--primario expandir" (click)="avanzarEstado(pedido)">Preparar</button>
-            <button type="button" class="boton boton--cancelar" (click)="cancelarPedido(pedido)">Cancelar</button>
+            <button type="button" class="boton boton--cancelar" (click)="cancelarPedido(pedido)">Cancelar pedido</button>
           }
           @case ('en_preparacion') {
             <button type="button" class="boton boton--primario expandir" (click)="avanzarEstado(pedido)">Marcar como listo</button>

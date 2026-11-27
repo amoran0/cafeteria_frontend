@@ -5,7 +5,6 @@ import { GrupoCarta } from '../models/producto';
  * también con el backend real). Se asignan por id para no depender de los nombres.
  */
 
-/** Grupo de los filtros rápidos de la carta (Café · Comida · Fríos) por id de categoría. */
 const GRUPO_POR_CATEGORIA: Record<string, GrupoCarta> = {
   'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a01': 'cafe', // Cafés Clásicos
   'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a02': 'cafe', // Cafés Especiales y Fríos
@@ -24,12 +23,10 @@ export function grupoDeCategoria(idCategoria: string): GrupoCarta {
   return GRUPO_POR_CATEGORIA[idCategoria] ?? 'comida';
 }
 
-/** Ids de las categorías de un grupo (se envían a `GET /productos?categoriaId=…&categoriaId=…`). */
 export function categoriasDelGrupo(grupo: GrupoCarta, idsCategorias: string[]): string[] {
   return idsCategorias.filter((idCategoria) => grupoDeCategoria(idCategoria) === grupo);
 }
 
-/** Fotos de /public/img por id de producto. Sin entrada → la tarjeta muestra un fondo liso. */
 const IMAGEN_POR_PRODUCTO: Record<string, { imagen: string; imagenDetalle?: string }> = {
   'f0eebc99-9c0b-4ef8-bb6d-6bb9bd380a01': { imagen: 'img/espresso.jpg' }, // Café Espresso
   'f0eebc99-9c0b-4ef8-bb6d-6bb9bd380a02': { imagen: 'img/cafe-con-leche.jpg' }, // Café con Leche

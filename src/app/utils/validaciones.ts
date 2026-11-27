@@ -1,6 +1,5 @@
 const LETRAS_DNI = 'TRWAGMYFPDXBNJZSQVHLCKE';
 
-/** DNI español: 8 dígitos + letra de control. */
 export function esDniValido(dni: string): boolean {
   const limpio = dni.trim().toUpperCase();
   const partesDni = /^(\d{8})([A-Z])$/.exec(limpio);

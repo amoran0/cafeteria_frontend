@@ -1,10 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Icono } from '../icono/icono';
 
-/**
- * Paginador numérico. Las páginas empiezan en 0 (como en la API) y se muestran desde 1.
- * Uso: `<app-paginador [paginaActual]="p" [totalPaginas]="n" (cambiarPagina)="ir($event)" />`
- */
+/** Las páginas empiezan en 0 (como en la API) y se muestran desde 1. */
 @Component({
   selector: 'app-paginador',
   imports: [Icono],
@@ -64,9 +61,11 @@ import { Icono } from '../icono/icono';
       background: transparent;
       font-variant-numeric: tabular-nums;
     }
-    .chip:hover:not(:disabled):not(.esta-activo) {
-      border-color: transparent;
-      background: var(--color-arena);
+    @media (hover: hover) and (pointer: fine) {
+      .chip:hover:not(:disabled):not(.esta-activo) {
+        border-color: transparent;
+        background: var(--color-arena);
+      }
     }
     .chip.esta-activo {
       background: var(--color-barra-lateral);
@@ -83,7 +82,6 @@ export class Paginador {
   readonly totalPaginas = input.required<number>();
   readonly cambiarPagina = output<number>();
 
-  /** Índices de todas las páginas: [0, 1, …, total − 1]. */
   protected readonly paginas = computed(() =>
     Array.from({ length: this.totalPaginas() }, (_valor, indice) => indice),
   );

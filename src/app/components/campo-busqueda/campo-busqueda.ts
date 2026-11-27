@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { Icono } from '../icono/icono';
 
-/** Campo de búsqueda con icono. Uso: `<app-campo-busqueda [(valor)]="texto" textoIndicativo="Buscar" />` */
 @Component({
   selector: 'app-campo-busqueda',
   imports: [Icono],
@@ -18,6 +17,5 @@ import { Icono } from '../icono/icono';
 })
 export class CampoBusqueda {
   readonly valor = model('');
-  /** Texto de ayuda dentro del campo (y etiqueta accesible). */
   readonly textoIndicativo = input('Buscar');
 }

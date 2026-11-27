@@ -18,9 +18,7 @@ import {
   resumenLineas,
 } from '../../utils/formato';
 
-/** Cada cuántos segundos se consulta de nuevo el estado del pedido en curso. */
 const SEGUNDOS_SEGUIMIENTO_TURNO = 30;
-/** Pedidos por página en el historial. */
 const PEDIDOS_POR_PAGINA = 5;
 
 @Component({
@@ -39,12 +37,10 @@ export class PaginaMisPedidos {
   protected readonly formatearDescuento = formatearDescuento;
   protected readonly resumenLineas = resumenLineas;
 
-  // Historial paginado (se pide a la API página a página)
   protected readonly paginaHistorial = signal(0);
   protected readonly resultadoHistorial = signal<PaginaResultados<Pedido> | null>(null);
   protected readonly cargandoHistorial = signal(true);
   protected readonly errorHistorial = signal<string | null>(null);
-  /** El pedido en curso ya se muestra arriba, así que no se repite en el historial. */
   protected readonly historial = computed(() =>
     (this.resultadoHistorial()?.content ?? []).filter(
       (pedido) => pedido.id !== this.servicioPedidos.pedidoActivo()?.id,
@@ -53,7 +49,6 @@ export class PaginaMisPedidos {
 
   constructor() {
     this.servicioPedidos.cargar();
-    // Seguimiento del turno: mientras haya un pedido en curso, se consulta su estado periódicamente.
     interval(SEGUNDOS_SEGUIMIENTO_TURNO * 1000)
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
@@ -92,7 +87,6 @@ export class PaginaMisPedidos {
     this.paginaHistorial.set(pagina);
   }
 
-  /** Posición del estado actual del pedido dentro del flujo (0 = pendiente). */
   protected indicePasoActual(pedido: Pedido): number {
     return FLUJO_PEDIDO.indexOf(pedido.estado);
   }

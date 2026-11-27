@@ -48,10 +48,15 @@
   place-items: center;
   cursor: pointer;
 }
-.linea__quitar:hover,
 .linea__quitar.es-peligroso {
   background: var(--color-peligro-fondo);
   color: var(--color-peligro);
+}
+@media (hover: hover) and (pointer: fine) {
+  .linea__quitar:hover {
+    background: var(--color-peligro-fondo);
+    color: var(--color-peligro);
+  }
 }
 .guardado {
   margin-top: 16px;
@@ -75,7 +80,6 @@
   }
 }
 
-/* Móvil: foto y nombre arriba; cantidad, total y quitar en una segunda fila. */
 @media (max-width: 600px) {
   .linea {
     flex-wrap: wrap;

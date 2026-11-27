@@ -26,10 +26,8 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioCarrito } from '../../services/servicio-carrito';
 import { ServicioProductos } from '../../services/servicio-productos';
 
-/** Productos por página en la carta. */
 const PRODUCTOS_POR_PAGINA = 6;
 
-/** Precio máximo que equivale a "sin filtro de precio" (la opción más alta del selector). */
 const PRECIO_MAXIMO_SIN_FILTRO = 15;
 
 @Component({
@@ -68,13 +66,11 @@ export class PaginaCarta {
     { valor: 'agotado', texto: 'Agotados' },
   ];
 
-  // Filtros
   protected readonly textoBusqueda = signal('');
   protected readonly tipoProducto = signal('todos');
   protected readonly estadoDisponibilidad = signal('todos');
   protected readonly precioMaximo = signal(PRECIO_MAXIMO_SIN_FILTRO);
 
-  /** ¿Hay algún filtro distinto del estado inicial? Si no, el botón "Borrar filtros" no se muestra. */
   protected readonly hayFiltrosActivos = computed(
     () =>
       this.textoBusqueda().trim() !== '' ||
@@ -85,7 +81,6 @@ export class PaginaCarta {
   );
   protected readonly alergenosExcluidos = signal<string[]>([]);
 
-  /** Filtros actuales agrupados en un objeto: es lo que se envía a la API. */
   private readonly filtros = computed<FiltrosCarta>(() => ({
     texto: this.textoBusqueda(),
     grupo: this.tipoProducto(),
@@ -94,21 +89,14 @@ export class PaginaCarta {
     alergenosExcluidos: this.alergenosExcluidos(),
   }));
 
-  // Paginación y resultado de la última consulta
   protected readonly paginaActual = signal(0);
   protected readonly resultado = signal<PaginaResultados<Producto> | null>(null);
   protected readonly cargando = signal(true);
   protected readonly error = signal<string | null>(null);
-  /**
-   * Altura mínima de la rejilla al cambiar de página. Si la página nueva tiene menos productos,
-   * la web no se acorta y la vista no salta.
-   */
   protected readonly altoMinimoRejilla = signal(0);
-  /** Inicio de la sección «Carta»: al cambiar de página se desplaza la vista hasta aquí. */
   private readonly inicioCarta = viewChild.required<ElementRef<HTMLElement>>('inicioCarta');
 
   constructor() {
-    // Al cambiar cualquier filtro se vuelve a la primera página (y la rejilla recupera su altura natural).
     effect(() => {
       this.filtros();
       untracked(() => {
@@ -155,7 +143,6 @@ export class PaginaCarta {
     const rejilla = document.querySelector('.rejilla');
     this.altoMinimoRejilla.set(Math.max(this.altoMinimoRejilla(), rejilla?.clientHeight ?? 0));
     this.paginaActual.set(pagina);
-    // Sube hasta el título «Carta» para que se vean los filtros y el principio de la página nueva.
     this.inicioCarta().nativeElement.scrollIntoView({ block: 'start' });
   }
 

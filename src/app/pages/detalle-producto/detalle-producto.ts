@@ -28,6 +28,7 @@ export class PaginaDetalleProducto {
   protected readonly producto = computed(() => this.servicioProductos.porId(this.id()));
   protected readonly imagenNoDisponible = signal(false);
   protected readonly mensajeAnadido = signal<string | null>(null);
+  protected readonly anadido = signal(false);
 
   protected anadirAlPedido(): void {
     const producto = this.producto();
@@ -37,10 +38,10 @@ export class PaginaDetalleProducto {
       return;
     }
     const anadido = this.servicioCarrito.anadir(producto);
-    this.mensajeAnadido.set(
-      anadido
-        ? `${producto.nombre} añadido a tu pedido.`
-        : 'Has alcanzado el máximo de 15 líneas por pedido.',
-    );
+    if (anadido) {
+      this.anadido.set(true);
+      setTimeout(() => this.anadido.set(false), 900);
+    }
+    this.mensajeAnadido.set(anadido ? null : 'Has alcanzado el máximo de 15 líneas por pedido.');
   }
 }

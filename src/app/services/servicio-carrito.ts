@@ -23,10 +23,8 @@ interface LineaGuardada {
   precioUnitario: number;
 }
 
-/** Clave de localStorage donde se guarda el carrito. */
 const CLAVE_CARRITO_GUARDADO = 'tcr.carrito';
 
-/** Resultado de `POST /cupones/validar` para un subtotal concreto. */
 interface CuponValidado {
   codigo: string;
   subtotal: number;
@@ -57,9 +55,7 @@ export class ServicioCarrito {
       return [new LineaCarrito(producto, cantidad, opciones, precioUnitario)];
     }),
   );
-  /** Líneas de productos disponibles: son las que se cobran. */
   readonly validas = computed(() => this.lineas().filter((linea) => linea.esCobrable));
-  /** Líneas de productos agotados o retirados: impiden continuar. */
   readonly invalidas = computed(() => this.lineas().filter((linea) => !linea.esCobrable));
   readonly unidades = computed(() =>
     this.lineas().reduce((totalUnidades, linea) => totalUnidades + linea.cantidad, 0),
@@ -69,21 +65,17 @@ export class ServicioCarrito {
     () => this.validas().length > 0 && this.invalidas().length === 0,
   );
 
-  /** Código de cupón aplicado (se revalida en el servidor si cambia el subtotal). */
   readonly codigoCupon = signal<string | null>(null);
   readonly dniSocio = signal<string | null>(null);
-  /** Motivo por el que el cupón ha dejado de ser válido al cambiar el carrito. */
   readonly errorCupon = signal<string | null>(null);
   private readonly cuponValidado = signal<CuponValidado | null>(null);
 
-  /** Descuento del cupón validado por la API, mientras el subtotal no cambie. */
   readonly descuentoDeCupon = computed<Descuento | null>(() => {
     const validado = this.cuponValidado();
     if (!validado || validado.subtotal !== this.subtotal()) return null;
     return new DescuentoImporteFijo(`Cupón ${validado.codigo}`, validado.descuento);
   });
 
-  /** Descuento de socio FitZone, si se ha validado un DNI. */
   private readonly descuentoDeSocio = computed<Descuento | null>(() => {
     const dni = this.dniSocio();
     return dni ? new DescuentoSocioFitZone(dni) : null;
@@ -111,10 +103,6 @@ export class ServicioCarrito {
     });
   }
 
-  /**
-   * Valida el código en el servidor (`POST /cupones/validar`) con el subtotal actual.
-   * Si es válido queda aplicado; si no, se quita y el observable emite el motivo.
-   */
   aplicarCupon(codigo: string): Observable<number> {
     const codigoNormalizado = codigo.trim().toUpperCase();
     const subtotal = this.subtotal();

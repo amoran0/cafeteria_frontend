@@ -7,7 +7,6 @@ import { ServicioProductos } from './servicio-productos';
 import { fechaHoyIso } from '../utils/formato';
 import { redondear } from '../utils/calculos';
 
-/** Productos que se piden para el ranking. */
 const LIMITE_RANKING = 10;
 
 /** Los informes solo cuentan pedidos en estado ENTREGADO (RN-10). Las fechas viajan en la URL. */
@@ -45,7 +44,6 @@ export class ServicioInformes {
     );
   }
 
-  /** `GET /informes/ventas-franja?fecha=` → una barra por hora. */
   ventasPorFranja(fecha: string): Observable<VentaFranja[]> {
     return this.api.obtener<VentaFranjaApi[]>('/informes/ventas-franja', { fecha }).pipe(
       map((franjas) =>
@@ -57,7 +55,6 @@ export class ServicioInformes {
     );
   }
 
-  /** `GET /informes/productos-top`. La categoría se completa con el catálogo cargado. */
   ranking(desde: string, hasta: string): Observable<RankingProducto[]> {
     return this.api
       .obtener<ProductoTopApi[]>('/informes/productos-top', { desde, hasta, limite: LIMITE_RANKING })

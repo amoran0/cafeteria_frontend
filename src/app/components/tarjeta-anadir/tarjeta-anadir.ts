@@ -80,7 +80,6 @@ import { Icono } from '../icono/icono';
 })
 export class TarjetaAnadir {
   readonly titulo = input.required<string>();
-  /** Ruta a la que lleva «Añadir» (si se omite, se usa el campo en línea). */
   readonly enlaceAnadir = input<string | undefined>();
   readonly etiquetaNuevo = input('Nuevo elemento');
   readonly textoIndicativo = input('Nombre…');

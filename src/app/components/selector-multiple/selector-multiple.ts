@@ -1,9 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, model, signal } from '@angular/core';
 
-/**
- * Desplegable con casillas para elegir varias opciones.
- * Uso: `<app-selector-multiple [opciones]="..." [(valor)]="elegidas" etiqueta="..." textoIndicativo="..." />`
- */
 @Component({
   selector: 'app-selector-multiple',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,7 +62,6 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input
     .selector-multiple__opcion:hover {
       background: var(--color-arena);
     }
-    /* Marcado: casilla espresso y texto en negrita, igual que el resto de filtros activos. */
     .selector-multiple__opcion:has(input:checked) {
       font-weight: 700;
     }
@@ -82,13 +77,10 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input
 export class SelectorMultiple {
   readonly opciones = input.required<readonly string[]>();
   readonly valor = model<string[]>([]);
-  /** Nombre accesible del desplegable. */
   readonly etiqueta = input('Opciones');
-  /** Texto que se muestra cuando no hay nada elegido. */
   readonly textoIndicativo = input('Elegir');
 
   protected readonly abierto = signal(false);
-  /** Opciones elegidas en el orden de la lista, o el texto indicativo si no hay ninguna. */
   protected readonly textoBoton = computed(() =>
     this.valor().length
       ? this.opciones().filter((opcion) => this.valor().includes(opcion)).join(', ')

@@ -8,7 +8,6 @@ export interface Usuario {
   nombre: string;
   email: string;
   rol: Exclude<Rol, 'publico'>;
-  /** DNI del cliente: se propone para comprobar si es socio FitZone. */
   dniSocio?: string;
 }
 
@@ -22,8 +21,6 @@ export interface Credenciales {
   contrasena: string;
 }
 
-/** Datos que se envían para crear una cuenta de cliente. */
 export interface DatosRegistro extends Credenciales {
-  /** Opcional: vacío si el cliente no es socio FitZone. */
   dni: string;
 }

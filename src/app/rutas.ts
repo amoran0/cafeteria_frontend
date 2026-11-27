@@ -6,7 +6,6 @@ import { EstructuraAplicacion } from './components/estructura-aplicacion/estruct
 /** Título de la pestaña del navegador: siempre el nombre de la cafetería, sea cual sea la página. */
 const titulo = (_texto: string) => 'The Coffee Room';
 
-/** Página informativa sencilla; `seccion` elige su contenido. */
 const informacionSeccion = (seccion: string) => ({
   loadComponent: () =>
     import('./pages/informacion-seccion/informacion-seccion').then(
@@ -15,10 +14,6 @@ const informacionSeccion = (seccion: string) => ({
   data: { seccion },
 });
 
-/**
- * Rutas de la aplicación. Cada página se descarga al visitarla por primera vez (`loadComponent`).
- * `guardaPorRol` exige sesión iniciada y que el rol esté en `data.roles`.
- */
 export const rutas: Routes = [
   {
     path: '',
@@ -26,7 +21,6 @@ export const rutas: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'carta' },
 
-      // Público (accesible para todos los roles)
       {
         path: 'carta',
         title: titulo('Carta'),
@@ -56,7 +50,6 @@ export const rutas: Routes = [
           import('./pages/registro/registro').then((modulo) => modulo.PaginaRegistro),
       },
 
-      // Cliente
       {
         path: '',
         canActivate: [guardaPorRol],
@@ -64,7 +57,7 @@ export const rutas: Routes = [
         children: [
           {
             path: 'pedido',
-            title: titulo('Realiza tu pedido'),
+            title: titulo('Mi pedido'),
             loadComponent: () =>
               import('./pages/realiza-pedido/realiza-pedido').then(
                 (modulo) => modulo.PaginaRealizaPedido,
@@ -88,7 +81,6 @@ export const rutas: Routes = [
         ],
       },
 
-      // Barista
       {
         path: 'barista',
         canActivate: [guardaPorRol],
@@ -115,7 +107,6 @@ export const rutas: Routes = [
         ],
       },
 
-      // Admin
       {
         path: 'admin',
         canActivate: [guardaPorRol],

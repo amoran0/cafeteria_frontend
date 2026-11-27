@@ -10,7 +10,7 @@ import { ServicioProductos } from '../../services/servicio-productos';
 type Seccion = 'como-funciona' | 'perfil' | 'turno' | 'resumen';
 
 const TITULO_Y_SUBTITULO_POR_SECCION: Record<Seccion, [titulo: string, subtitulo: string]> = {
-  'como-funciona': ['Cómo funciona', 'Pide desde la web y recoge en barra sin esperar cola.'],
+  'como-funciona': ['Cómo pedir', 'Pide desde la web y recoge en barra sin esperar cola.'],
   perfil: ['Mi perfil', 'Tus datos y ventajas de socio.'],
   turno: ['Turno', 'Resumen de tu turno de barra.'],
   resumen: ['Resumen', 'Vista rápida del local hoy.'],
@@ -28,16 +28,18 @@ const TITULO_Y_SUBTITULO_POR_SECCION: Record<Seccion, [titulo: string, subtitulo
     .pasos {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+      gap: 32px;
+      margin-bottom: 32px;
     }
     .paso {
       display: flex;
       flex-direction: column;
       gap: 8px;
+      padding-top: 16px;
+      border-top: 2px solid var(--color-primario);
     }
     .paso__numero {
-      font: 800 30px var(--fuente-sans);
+      font: 700 15px var(--fuente-sans);
       color: var(--color-primario);
     }
     .indicadores {

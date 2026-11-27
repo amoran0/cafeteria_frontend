@@ -14,12 +14,10 @@ export class ServicioCupones {
   readonly cupones = this.cuponesCargados.asReadonly();
   readonly error = signal<string | null>(null);
 
-  /** Cupones vigentes: activos o personales. */
   private readonly vigentes = computed(() =>
     this.cuponesCargados().filter((cupon) => ['activo', 'personal'].includes(this.estado(cupon))),
   );
   readonly activos = computed(() => this.vigentes().length);
-  /** Usos de los cupones vigentes (pedidos no cancelados que los aplican). */
   readonly canjes = computed(() =>
     this.vigentes().reduce((totalCanjes, cupon) => totalCanjes + cupon.usos, 0),
   );
@@ -71,7 +69,6 @@ export class ServicioCupones {
     return cupon.email ? 'personal' : 'activo';
   }
 
-  /** `POST /cupones`. El código repetido lo rechaza la API con un 409. */
   crear(cupon: Cupon): Observable<Cupon> {
     return this.api.crear<CuponApi>('/cupones', cuponAPeticion(cupon)).pipe(
       map(mapearCupon),
@@ -79,7 +76,6 @@ export class ServicioCupones {
     );
   }
 
-  /** `PUT /cupones/{id}`: guarda los cambios (los usos los calcula la API). */
   actualizar(cupon: Cupon): Observable<Cupon> {
     return this.api.reemplazar<CuponApi>(`/cupones/${cupon.id}`, cuponAPeticion(cupon)).pipe(
       map((cuponApi) => ({ ...mapearCupon(cuponApi), usos: cupon.usos })),
@@ -107,7 +103,6 @@ export class ServicioCupones {
       );
   }
 
-  /** Cupón personal de importe fijo generado a petición de CineTown (se crea con `POST /cupones`). */
   generarParaSolicitud(solicitud: SolicitudCineTown): Observable<Cupon> {
     const cupon: Cupon = {
       id: '',

@@ -34,10 +34,18 @@
   gap: 14px;
   padding: 16px 0;
 }
-.elemento__nota {
-  width: 100px;
-  font-size: 13px;
-}
 .mensaje {
   margin-top: 14px;
+}
+@media (max-width: 600px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+  .elemento {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .elemento .expandir {
+    flex-basis: 100%;
+  }
 }

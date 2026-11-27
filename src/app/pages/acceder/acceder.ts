@@ -15,7 +15,6 @@ import { entorno } from '../../../entornos/entorno';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaginaAcceder {
-  /** Ruta a la que volver tras iniciar sesión (query param `volver`). */
   readonly volver = input<string>();
 
   private readonly autenticacion = inject(ServicioAutenticacion);
@@ -27,7 +26,6 @@ export class PaginaAcceder {
   });
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
-  /** Accesos rápidos con las cuentas del script SQL (solo en desarrollo, ver `entorno`). */
   protected readonly usuariosDemostracion = entorno.cuentasDemostracion;
   protected readonly etiquetaPorRol: Record<string, string> = {
     cliente: 'Cliente',
@@ -52,7 +50,6 @@ export class PaginaAcceder {
     });
   }
 
-  /** Rellena el formulario con un usuario de demostración y entra. */
   protected entrarComo(email: string, contrasena: string): void {
     this.formulario.setValue({ email, contrasena });
     this.enviar();

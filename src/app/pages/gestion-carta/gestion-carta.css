@@ -47,7 +47,6 @@
   border-top: 1px solid var(--color-borde);
 }
 
-/* Móvil: cada producto de la tabla se muestra como un bloque (nombre arriba, el resto debajo). */
 @media (max-width: 600px) {
   .tabla,
   .tabla tbody {

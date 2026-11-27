@@ -1,6 +1,5 @@
-<app-cabecera-pagina titulo="Cupones" subtitulo="Crea promociones con vigencia y límites de uso.">
+<app-cabecera-pagina titulo="Cupones">
   <a class="boton boton--secundario" routerLink="/admin/cupones/solicitudes"><app-icono nombre="vale" /> Solicitudes CineTown</a>
-  <button type="button" class="boton boton--primario" (click)="empezarCuponNuevo()"><app-icono nombre="mas" /> Crear cupón</button>
 </app-cabecera-pagina>
 
 <div class="indicadores">
@@ -17,6 +16,7 @@
         <span class="t-etiqueta">Buscar</span>
         <app-campo-busqueda [(valor)]="textoBusqueda" textoIndicativo="Código…" />
       </div>
+      <app-grupo-filtros [opciones]="opcionesVigencia" [(valor)]="filtroVigencia" etiqueta="Vigencia" />
     </div>
     @if (resultadoEliminacion(); as resultado) {
       <app-aviso [tono]="resultado.tono">{{ resultado.texto }}</app-aviso>
@@ -42,7 +42,7 @@
           </div>
         </li>
       } @empty {
-        <li class="atenuado">No hay cupones con ese código.</li>
+        <li class="atenuado">No hay cupones con ese filtro.</li>
       }
     </ul>
   </section>
@@ -51,7 +51,7 @@
     <div class="fila fila--separada">
       <h2 class="t-titulo-3">{{ codigoEnEdicion() ? 'Editar ' + codigoEnEdicion() : 'Nuevo cupón' }}</h2>
       @if (codigoEnEdicion()) {
-        <button type="button" class="boton boton--cancelar boton--pequeno" (click)="empezarCuponNuevo()">Cancelar</button>
+        <button type="button" class="boton boton--secundario boton--pequeno" (click)="empezarCuponNuevo()">Cancelar</button>
       }
     </div>
 
@@ -134,6 +134,6 @@
       <app-aviso tono="informacion" titulo="Validación correcta">Código y fechas válidas.</app-aviso>
     }
 
-    <button type="submit" class="boton boton--primario"><app-icono nombre="circulo-confirmacion" /> Guardar cupón</button>
+    <button type="submit" class="boton boton--primario">Guardar cupón</button>
   </form>
 </div>

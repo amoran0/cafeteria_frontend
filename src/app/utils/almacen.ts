@@ -1,4 +1,3 @@
-/** Lee un valor JSON de localStorage; `null` si no existe o el almacenamiento no está disponible. */
 export function leerJson<T>(clave: string): T | null {
   try {
     const textoGuardado = localStorage.getItem(clave);
@@ -8,7 +7,6 @@ export function leerJson<T>(clave: string): T | null {
   }
 }
 
-/** Guarda un valor JSON en localStorage (o lo borra si es `null`). Sin almacenamiento, no hace nada. */
 export function guardarJson(clave: string, valor: unknown): void {
   try {
     if (valor == null) localStorage.removeItem(clave);

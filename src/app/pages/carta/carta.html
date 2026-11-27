@@ -1,4 +1,3 @@
-<!-- Hero: rejilla de Bootstrap (texto 7 columnas, foto 5 columnas; en móvil se apilan). -->
 <section class="hero row align-items-center g-4 g-lg-5" aria-labelledby="hero-titulo">
   <div class="col-lg-7 d-flex flex-column align-items-start gap-3">
     <h1 id="hero-titulo" class="hero__titulo">Café de especialidad, preparado al momento.</h1>
@@ -27,7 +26,6 @@
   </div>
 </section>
 
-<!-- Al cambiar de página, la vista sube hasta aquí (título, filtros y resultados). -->
 <div class="seccion-carta" #inicioCarta>
   <h2 class="t-titulo-1">Carta</h2>
 </div>
@@ -63,7 +61,6 @@
         textoIndicativo="Ej.: Gluten, Leche, Sésamo…"
       />
     </div>
-    <!-- Solo aparece si hay algún filtro aplicado. -->
     @if (hayFiltrosActivos()) {
       <button type="button" class="boton boton--secundario" (click)="quitarFiltros()">
         <app-icono nombre="cerrar" [tamano]="15" />

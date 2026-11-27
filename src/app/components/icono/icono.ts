@@ -52,9 +52,7 @@ export type NombreIcono = keyof typeof TRAZADOS_SVG_POR_ICONO;
 export class Icono {
   private readonly desinfectanteHtml = inject(DomSanitizer);
   readonly nombre = input.required<NombreIcono>();
-  /** Ancho y alto en píxeles. */
   readonly tamano = input(16);
-  /** Grosor del trazo. */
   readonly grosor = input(2);
   // Contenido estático y propio: es seguro marcarlo como confiable.
   protected readonly contenidoSvg = computed(() =>

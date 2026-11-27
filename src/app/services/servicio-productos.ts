@@ -19,7 +19,6 @@ import {
   productoAPeticion,
 } from '../utils/mapeadores';
 
-/** Tamaño de página usado para cargar el catálogo completo (gestión y disponibilidad). */
 const TAMANO_CATALOGO_COMPLETO = 500;
 
 @Injectable({ providedIn: 'root' })
@@ -34,15 +33,12 @@ export class ServicioProductos {
 
   readonly productos = this.productosCargados.asReadonly();
   readonly categorias = this.categoriasCargadas.asReadonly();
-  /** Nombres de los alérgenos (las pantallas trabajan con el nombre). */
   readonly alergenos = computed<Alergeno[]>(() =>
     this.alergenosCargados().map((alergeno) => alergeno.nombre),
   );
-  /** Nombre → id, para enviar los alérgenos a la API (`alergenosIds`, `sinAlergenoId`). */
   readonly idAlergenoPorNombre = computed(
     () => new Map(this.alergenosCargados().map((alergeno) => [alergeno.nombre, alergeno.id])),
   );
-  /** Lo que ve el público: todo excepto lo retirado. */
   readonly carta = computed(() =>
     this.productosCargados().filter((producto) => producto.estado !== 'retirado'),
   );
@@ -79,10 +75,6 @@ export class ServicioProductos {
     });
   }
 
-  /**
-   * Consulta paginada de la carta pública: los filtros y la página se envían a la API
-   * como parámetros de la URL (`GET /productos?nombre=…&categoriaId=…&page=0&size=6`).
-   */
   buscarCarta(
     filtros: FiltrosCarta,
     pagina: number,
@@ -147,7 +139,6 @@ export class ServicioProductos {
       .pipe(map(mapearProducto));
   }
 
-  /** Alta (`POST /productos`) o modificación (`PUT /productos/{id}`). El id del alta lo genera la API. */
   guardar(producto: Producto, esNuevo: boolean): Observable<Producto> {
     const cuerpo = productoAPeticion(producto, this.idAlergenoPorNombre());
     const peticion = esNuevo
@@ -159,7 +150,6 @@ export class ServicioProductos {
     );
   }
 
-  /** Crea un alérgeno (`POST /alergenos`). La API rechaza los duplicados con un 409. */
   crearAlergeno(nombre: string): Observable<Alergeno> {
     return this.api.crear<AlergenoApi>('/alergenos', { nombre: nombre.trim() }).pipe(
       tap((alergenoCreado) =>
@@ -169,7 +159,6 @@ export class ServicioProductos {
     );
   }
 
-  /** Crea una categoría (`POST /categorias`). */
   crearCategoria(nombre: string): Observable<Categoria> {
     return this.api.crear<CategoriaApi>('/categorias', { nombre: nombre.trim() }).pipe(
       map((categoriaCreada) => mapearCategoria(categoriaCreada)),
@@ -179,7 +168,6 @@ export class ServicioProductos {
     );
   }
 
-  /** Elimina una categoría (`DELETE /categorias/{id}`). La API responde 409 si aún tiene productos. */
   eliminarCategoria(id: string): Observable<void> {
     return this.api
       .eliminar(`/categorias/${id}`)
@@ -212,7 +200,6 @@ export class ServicioProductos {
     return this.cambiarEstado([id], 'retirado');
   }
 
-  /** Sustituye en la lista los productos modificados (o añade los nuevos). */
   private fusionarCambios(productosCambiados: Producto[]): void {
     this.productosCargados.update((productos) => {
       const productosPorId = new Map(productos.map((producto) => [producto.id, producto]));

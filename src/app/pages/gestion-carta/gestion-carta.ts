@@ -55,12 +55,10 @@ export class PaginaGestionCarta {
     });
   });
 
-  /** Productos de la lista actual que no están retirados. */
   protected readonly productosActivos = computed(
     () => this.productosFiltrados().filter((producto) => producto.estado !== 'retirado').length,
   );
 
-  /** Categorías con el número de productos de cada una. */
   protected readonly categoriasConTotal = computed(() =>
     this.servicioProductos.categorias().map((categoria) => ({
       ...categoria,
@@ -70,7 +68,6 @@ export class PaginaGestionCarta {
     })),
   );
 
-  /** Resultado de la última operación sobre categorías (crear o eliminar). */
   protected readonly resultadoCategoria = signal<ResultadoOperacion | null>(null);
 
   protected crearCategoria(nombre: string): void {
@@ -95,7 +92,6 @@ export class PaginaGestionCarta {
     });
   }
 
-  /** Resultado de la última operación sobre alérgenos. */
   protected readonly resultadoAlergeno = signal<ResultadoOperacion | null>(null);
 
   protected crearAlergeno(nombre: string): void {

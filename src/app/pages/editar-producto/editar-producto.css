@@ -72,8 +72,10 @@
   border-radius: var(--radio-campo);
   cursor: pointer;
 }
-.alergenos__opcion:hover {
-  background: var(--color-fondo-pagina);
+@media (hover: hover) and (pointer: fine) {
+  .alergenos__opcion:hover {
+    background: var(--color-fondo-pagina);
+  }
 }
 .alergenos__opcion input {
   accent-color: var(--color-primario);

@@ -1,4 +1,4 @@
-<app-cabecera-pagina titulo="Disponibilidad de carta" subtitulo="Abre o repón productos sin modificar la carta administrativa.">
+<app-cabecera-pagina titulo="Disponibilidad de carta">
   <button type="button" class="boton boton--primario" (click)="registrarReposicion()"><app-icono nombre="paquete" /> Registrar reposición</button>
 </app-cabecera-pagina>
 
@@ -26,10 +26,10 @@
     </div>
     <div class="fila">
       <button type="button" class="boton boton--primario" (click)="cambiarEstadoMasivo('disponible')">
-        <app-icono nombre="circulo-confirmacion" /> {{ cambioMasivoPorConfirmar() === 'disponible' ? 'Confirmar: disponibles' : 'Marcar disponibles' }}
+        {{ cambioMasivoPorConfirmar() === 'disponible' ? 'Confirmar: disponibles' : 'Marcar disponibles' }}
       </button>
       <button type="button" class="boton boton--primario" (click)="cambiarEstadoMasivo('agotado')">
-        <app-icono nombre="circulo-confirmacion" /> {{ cambioMasivoPorConfirmar() === 'agotado' ? 'Confirmar: agotados' : 'Marcar agotados' }}
+        {{ cambioMasivoPorConfirmar() === 'agotado' ? 'Confirmar: agotados' : 'Marcar agotados' }}
       </button>
     </div>
   </div>
@@ -52,7 +52,6 @@
           <strong>{{ producto.nombre }}</strong>
           <p class="t-pequeno atenuado">{{ servicioProductos.nombreCategoria(producto.categoriaId) }}</p>
         </div>
-        <span class="t-pequeno atenuado elemento__nota">{{ producto.nota }}</span>
         <app-etiqueta-estado [estado]="producto.estado" [tono]="producto.estado === 'retirado' ? 'neutro' : undefined" />
         @switch (producto.estado) {
           @case ('disponible') {

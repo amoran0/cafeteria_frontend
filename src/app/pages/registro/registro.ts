@@ -13,7 +13,6 @@ import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina
 import { INICIO_POR_ROL, ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { esContrasenaSegura, esDniValido } from '../../utils/validaciones';
 
-/** Validador de grupo: las dos contraseñas deben coincidir. */
 function contrasenasIguales(grupoFormulario: AbstractControl): ValidationErrors | null {
   const { contrasena, repetirContrasena } = grupoFormulario.value;
   return contrasena && repetirContrasena && contrasena !== repetirContrasena
@@ -21,7 +20,6 @@ function contrasenasIguales(grupoFormulario: AbstractControl): ValidationErrors 
     : null;
 }
 
-/** Alta de clientes. Al registrarse, la sesión queda iniciada. */
 @Component({
   selector: 'app-pagina-registro',
   imports: [ReactiveFormsModule, CabeceraPagina, Aviso, Icono, RouterLink],
@@ -36,7 +34,6 @@ export class PaginaRegistro {
   protected readonly formulario = inject(FormBuilder).nonNullable.group(
     {
       email: ['', [Validators.required, Validators.email]],
-      // Opcional: solo lo rellenan los socios de FitZone. Si se escribe, tiene que ser válido.
       dni: [
         '',
         (control: AbstractControl) =>

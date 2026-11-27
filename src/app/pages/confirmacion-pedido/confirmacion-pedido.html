@@ -9,14 +9,13 @@
 } @else {
   <div class="distribucion">
     <div class="pila">
-      <!-- Cupón -->
       <section class="tarjeta tarjeta--amplia pila">
         <div class="tarjeta__cabecera">
           <div>
             <h2 class="t-titulo-3">Cupón</h2>
-            <p class="t-pequeno atenuado">Código válido, activo, vigente y con usos disponibles.</p>
+            <p class="t-pequeno atenuado">Si tienes un código de descuento, escríbelo aquí.</p>
           </div>
-          <app-etiqueta-estado [tono]="cuponAplicado() ? 'exito' : 'peligro'" [texto]="cuponAplicado() ? 'Aplicado' : 'No aplicado'" />
+          <app-etiqueta-estado [tono]="cuponAplicado() ? 'exito' : 'neutro'" [texto]="cuponAplicado() ? 'Aplicado' : 'No aplicado'" />
         </div>
         <form class="campo" (submit)="$event.preventDefault(); aplicarCupon()">
           <label class="t-etiqueta" for="cupon">Código de cupón</label>
@@ -39,7 +38,6 @@
         <p class="t-pequeno atenuado">Comprueba también el mínimo de compra y el email si el cupón es personal.</p>
       </section>
 
-      <!-- Socio FitZone -->
       <section class="tarjeta tarjeta--amplia pila">
         <div class="tarjeta__cabecera">
           <div>
@@ -85,7 +83,7 @@
       }
       <hr class="separador" />
       <div class="fila fila--separada t-pequeno">
-        <span class="atenuado">Base imponible</span>
+        <span class="atenuado">Precio sin IVA</span>
         <strong>{{ servicioCarrito.desglose().base | euro }}</strong>
       </div>
       <div class="fila fila--separada t-pequeno">
@@ -111,7 +109,7 @@
         <app-aviso tono="peligro" titulo="No se ha podido confirmar el pedido">{{ mensajeErrorEnvio }}</app-aviso>
       }
       <button type="button" class="boton boton--primario" [disabled]="enviando()" (click)="confirmarPedido()">
-        <app-icono nombre="circulo-confirmacion" /> {{ enviando() ? 'Confirmando…' : 'Confirmar pedido' }}
+        {{ enviando() ? 'Confirmando…' : 'Confirmar pedido' }}
       </button>
       <p class="t-pequeno atenuado">Al confirmar recibirás un número de turno diario y podrás seguir el estado en tiempo real.</p>
     </aside>

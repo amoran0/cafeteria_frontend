@@ -1,19 +1,16 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { PiePagina } from '../pie-pagina/pie-pagina';
 import { Icono } from '../icono/icono';
 import { BarraLateral } from '../barra-lateral/barra-lateral';
 import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
+import { ServicioCarrito } from '../../services/servicio-carrito';
 
-/**
- * Estructura común de todas las vistas: barra lateral a toda la altura + contenido con su pie debajo.
- * En pantallas estrechas la barra lateral se oculta y se abre con un botón.
- */
 @Component({
   selector: 'app-estructura-aplicacion',
-  imports: [RouterOutlet, BarraLateral, PiePagina, Icono],
+  imports: [RouterOutlet, RouterLink, BarraLateral, PiePagina, Icono],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'menuAbierto.set(false)' },
   template: `
@@ -34,8 +31,15 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
       <div class="estructura__contenido">
         <main class="estructura__principal" id="contenido">
           <router-outlet />
+          @if (autenticacion.rol() === 'cliente' && servicioCarrito.unidades() && !rutaActual().startsWith('/pedido')) {
+            <a class="barra-pedido boton boton--primario" routerLink="/pedido">
+              <app-icono nombre="bolsa-compra" /> Ver mi pedido ({{ servicioCarrito.unidades() }})
+            </a>
+          }
         </main>
-        <app-pie-pagina />
+        @if (autenticacion.rol() === 'publico' || autenticacion.rol() === 'cliente') {
+          <app-pie-pagina />
+        }
       </div>
     </div>
   `,
@@ -43,7 +47,7 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
     .estructura {
       display: grid;
       grid-template-columns: var(--ancho-barra-lateral) minmax(0, 1fr);
-      min-height: 100vh;
+      min-height: 100dvh;
     }
     .estructura__contenido {
       display: flex;
@@ -63,7 +67,8 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
       outline: none;
     }
     .estructura__desplegable,
-    .estructura__fondo {
+    .estructura__fondo,
+    .barra-pedido {
       display: none;
     }
     @media (max-width: 900px) {
@@ -74,6 +79,14 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
       .estructura__principal {
         padding: 76px 16px 40px;
       }
+      .barra-pedido {
+        display: flex;
+        position: sticky;
+        bottom: 16px;
+        margin-top: 24px;
+        z-index: 5;
+        box-shadow: var(--sombra-flotante);
+      }
       .estructura__navegacion {
         position: fixed;
         inset: 0 auto 0 0;
@@ -81,7 +94,7 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
         z-index: 20;
         transform: translateX(-100%);
         visibility: hidden;
-        transition: transform 0.4s var(--curva-cajon), visibility 0.4s;
+        transition: transform 0.25s var(--curva-cajon), visibility 0.25s;
       }
       .estructura__fondo {
         display: block;
@@ -109,7 +122,7 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
         color: var(--color-acento);
         box-shadow: var(--sombra-flotante);
         cursor: pointer;
-        transition: left 0.4s var(--curva-cajon), transform 0.16s var(--curva-salida);
+        transition: left 0.25s var(--curva-cajon), transform 0.16s var(--curva-salida);
       }
       .estructura__desplegable:active {
         transform: scale(0.94);
@@ -117,6 +130,7 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
       .esta-abierto .estructura__navegacion {
         transform: none;
         visibility: visible;
+        transition-duration: 0.4s; /* abrir: 0.4s; cerrar: 0.25s */
       }
       .esta-abierto .estructura__fondo {
         opacity: 1;
@@ -124,26 +138,31 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
       }
       .esta-abierto .estructura__desplegable {
         left: calc(var(--ancho-menu-movil) + 12px);
+        transition-duration: 0.4s, 0.16s;
       }
     }
   `,
 })
 export class EstructuraAplicacion {
   protected readonly menuAbierto = signal(false);
+  private readonly enrutador = inject(Router);
+  protected readonly rutaActual = signal(this.enrutador.url);
+  protected readonly autenticacion = inject(ServicioAutenticacion);
+  protected readonly servicioCarrito = inject(ServicioCarrito);
 
   constructor() {
-    // Al navegar a otra página, el menú lateral se cierra.
-    inject(Router)
+    this.enrutador
       .events.pipe(
         filter((evento) => evento instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.menuAbierto.set(false));
+      .subscribe(() => {
+        this.menuAbierto.set(false);
+        this.rutaActual.set(this.enrutador.url);
+      });
 
-    // Al iniciar o cerrar sesión también se cierra.
-    const autenticacion = inject(ServicioAutenticacion);
     effect(() => {
-      autenticacion.usuario();
+      this.autenticacion.usuario();
       untracked(() => this.menuAbierto.set(false));
     });
   }

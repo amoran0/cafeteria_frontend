@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NEGOCIO } from '../../utils/negocio';
 import { Icono } from '../icono/icono';
 
-/** Pie de página compacto: marca, email, teléfono y ubicación.  */
 @Component({
   selector: 'app-pie-pagina',
   imports: [Icono],

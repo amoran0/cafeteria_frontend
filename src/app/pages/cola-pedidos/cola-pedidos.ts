@@ -8,11 +8,9 @@ import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina
 import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado';
 import { FLUJO_PEDIDO, Pedido } from '../../models/pedido';
 import { ServicioPedidos } from '../../services/servicio-pedidos';
-import { formatearEuros, formatearHora, minutosDesde, resumenLineas } from '../../utils/formato';
+import { formatearEspera, formatearEuros, formatearHora, minutosDesde, resumenLineas } from '../../utils/formato';
 
-/** Minutos a partir de los cuales un pedido pendiente se marca como "espera alta". */
 const MINUTOS_ESPERA_ALTA = 8;
-/** Cada cuántos segundos se vuelve a pedir la cola a la API (pantalla destacada). */
 export const SEGUNDOS_ENTRE_ACTUALIZACIONES = 15;
 
 @Component({
@@ -28,17 +26,14 @@ export class PaginaColaPedidos {
   protected readonly formatearHora = formatearHora;
   protected readonly formatearEuros = formatearEuros;
   protected readonly minutosDesde = minutosDesde;
+  protected readonly formatearEspera = formatearEspera;
   protected readonly resumenLineas = resumenLineas;
   protected readonly segundosEntreActualizaciones = SEGUNDOS_ENTRE_ACTUALIZACIONES;
 
-  /** Instante actual; avanza cada segundo para refrescar los tiempos de espera en pantalla. */
   private readonly instanteActual = signal(Date.now());
-  /** Mensaje de error de la última acción (preparar, entregar, cancelar). */
   protected readonly errorAccion = signal<string | null>(null);
 
   constructor() {
-    // Actualización periódica: cada segundo se mueve el reloj y, cada N segundos, se recarga la cola.
-    // `takeUntilDestroyed` detiene el temporizador al salir de la página.
     interval(1000)
       .pipe(takeUntilDestroyed())
       .subscribe((segundosTranscurridos) => {
@@ -57,7 +52,6 @@ export class PaginaColaPedidos {
       : `hace ${Math.round(segundos / 60)} min`;
   });
 
-  /** Minutos de espera del pendiente más antiguo (se recalcula cada segundo). */
   protected readonly minutosEsperaMasAntiguo = computed(() => {
     const pendienteMasAntiguo = this.servicioPedidos.pendienteMasAntiguo();
     return pendienteMasAntiguo

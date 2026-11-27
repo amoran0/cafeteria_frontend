@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { forkJoin } from 'rxjs';
 import { Aviso } from '../../components/aviso/aviso';
-import { Icono } from '../../components/icono/icono';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
 import { MetricasDia, RankingProducto, VentaFranja } from '../../models/informe';
@@ -12,7 +11,7 @@ import { formatearEuros, formatearFecha, fechaHoyIso } from '../../utils/formato
 
 @Component({
   selector: 'app-pagina-informes',
-  imports: [CabeceraPagina, TarjetaIndicador, Aviso, Icono, PipeEuro],
+  imports: [CabeceraPagina, TarjetaIndicador, Aviso, PipeEuro],
   templateUrl: './informes.html',
   styleUrl: './informes.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,7 +21,6 @@ export class PaginaInformes {
   protected readonly formatearEuros = formatearEuros;
   protected readonly formatearFecha = formatearFecha;
 
-  // Filtros (el valor del input se aplica al pulsar "Aplicar")
   protected readonly diaSeleccionado = signal(fechaHoyIso());
   protected readonly rangoDesde = signal(
     fechaHoyIso(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
@@ -35,10 +33,10 @@ export class PaginaInformes {
   protected readonly ventasPorFranja = signal<VentaFranja[]>([]);
   protected readonly rankingProductos = signal<RankingProducto[]>([]);
 
-  /** Valores máximos para escalar las barras del gráfico y del ranking. */
   protected readonly importeMaximoFranja = computed(() =>
     Math.max(1, ...this.ventasPorFranja().map((franja) => franja.importe)),
   );
+  protected readonly hayVentas = computed(() => this.ventasPorFranja().some((franja) => franja.importe > 0));
   protected readonly unidadesMaximasRanking = computed(() =>
     Math.max(1, ...this.rankingProductos().map((productoRanking) => productoRanking.unidades)),
   );
@@ -56,7 +54,6 @@ export class PaginaInformes {
     this.diaSeleccionado.set(fecha);
     this.cargando.set(true);
     this.error.set(null);
-    // Las dos peticiones se lanzan en paralelo y la vista se actualiza cuando llegan ambas.
     forkJoin({
       metricas: this.servicioInformes.metricas(fecha),
       franjas: this.servicioInformes.ventasPorFranja(fecha),

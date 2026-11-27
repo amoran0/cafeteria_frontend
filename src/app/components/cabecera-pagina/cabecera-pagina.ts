@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-/** Título de página + subtítulo opcional + acciones proyectadas a la derecha. */
 @Component({
   selector: 'app-cabecera-pagina',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -58,7 +58,6 @@ export class PaginaEditarProducto {
   });
 
   constructor() {
-    // Rellena el formulario cuando llega el producto (los datos se cargan de forma asíncrona).
     effect(() => {
       const productoCargado = this.producto();
       if (productoCargado && !this.formulario.dirty) {
@@ -78,7 +77,6 @@ export class PaginaEditarProducto {
     return this.formulario.controls.alergenos.value.includes(alergeno);
   }
 
-  /** Añade el alérgeno si no estaba marcado, o lo quita si ya lo estaba. */
   protected alternarAlergeno(alergeno: Alergeno): void {
     const controlAlergenos = this.formulario.controls.alergenos;
     controlAlergenos.setValue(
@@ -89,7 +87,6 @@ export class PaginaEditarProducto {
     controlAlergenos.markAsDirty();
   }
 
-  /** Cierra el desplegable de alérgenos cuando el foco sale de él. */
   protected cerrarDesplegableAlergenos(evento: FocusEvent): void {
     const contenedor = evento.currentTarget as HTMLElement;
     if (!contenedor.contains(evento.relatedTarget as Node | null))
@@ -118,7 +115,6 @@ export class PaginaEditarProducto {
         this.guardando.set(false);
         this.cambiosGuardados.set(true);
         this.formulario.markAsPristine();
-        // El id del producto nuevo lo genera la API (UUID).
         if (this.esNuevo()) this.enrutador.navigate(['/admin/carta', productoCreado.id]);
       },
       error: (errorGuardando: Error) => {

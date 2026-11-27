@@ -5,7 +5,6 @@ export interface OpcionFiltro<T extends string = string> {
   texto: string;
 }
 
-/** Grupo de botones-filtro de selección única. Uso: `<app-grupo-filtros [opciones]="..." [(valor)]="filtro" />` */
 @Component({
   selector: 'app-grupo-filtros',
   changeDetection: ChangeDetectionStrategy.OnPush,

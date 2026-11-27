@@ -1,4 +1,5 @@
-<app-cabecera-pagina titulo="Realiza tu pedido">
+<app-cabecera-pagina titulo="Mi pedido">
+  <app-etiqueta-estado tono="informacion" texto="Paso 1 de 2" />
   <a class="boton boton--secundario" routerLink="/carta"><app-icono nombre="mas" /> Añadir productos</a>
 </app-cabecera-pagina>
 
@@ -6,7 +7,7 @@
   <section class="tarjeta tarjeta--amplia">
     <div class="tarjeta__cabecera">
       <h2 class="t-titulo">Tu selección</h2>
-      <span class="insignia insignia--neutro">{{ servicioCarrito.lineas().length }} de {{ maximoLineas }} líneas · mín. 1</span>
+      <span class="insignia insignia--neutro">{{ servicioCarrito.lineas().length }} de {{ maximoLineas }} productos como máximo</span>
     </div>
 
     @for (linea of servicioCarrito.lineas(); track linea.producto.id + linea.opciones.join(); let indiceLinea = $index) {
@@ -56,7 +57,7 @@
   <aside class="tarjeta tarjeta--amplia resumen pila">
     <h2 class="t-titulo">Resumen</h2>
     <div class="fila fila--separada t-pequeno">
-      <span class="atenuado">Productos válidos · {{ servicioCarrito.validas().length }} líneas</span>
+      <span class="atenuado">Productos · {{ servicioCarrito.unidades() }} uds.</span>
       <strong>{{ servicioCarrito.subtotal() | euro }}</strong>
     </div>
     <div class="fila fila--separada t-pequeno">

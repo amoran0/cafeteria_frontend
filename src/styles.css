@@ -1,20 +1,18 @@
 
 :root {
-  /* Color: base */
-  --color-texto: #2a1f1a; /* tinta espresso */
+  --color-texto: #2a1f1a;
   --color-texto-atenuado: #74675e;
-  --color-fondo-pagina: #f3f0ea; /* cal */
+  --color-fondo-pagina: #f3f0ea;
   --color-superficie: #fffefb;
   --color-borde: #e2dacf;
   --color-borde-fuerte: #cdc2b4;
   --color-arena: #ebe3d7;
-  --color-acento: #e8d1a7; /* crema: el color del logo */
-  --color-primario: #6b2c12; /* tueste */
+  --color-acento: #e8d1a7;
+  --color-primario: #6b2c12;
   --color-primario-al-pasar: #56230d;
   --color-primario-claro: #9a5534;
   --color-primario-claro-al-pasar: #824427;
 
-  /* barra lateral y pie */
   --color-barra-lateral: #2b201b;
   --color-barra-lateral-atenuado: #a69485;
   --color-barra-lateral-suave: #d3c3b4;
@@ -22,39 +20,35 @@
   --color-pie-borde: #3d2f28;
   --color-pie-atenuado: #b8a798;
 
-  /* Estados */
   --color-exito: #2e6a4f;
   --color-exito-fondo: #e0ede3;
-  --color-informacion: #2f6372; /* azulejo */
+  --color-informacion: #2f6372;
   --color-informacion-fondo: #ddeaee;
   --color-peligro: #a33a30;
   --color-peligro-fondo: #f6e0db;
+  --color-peligro-al-pasar: #872f27;
   --color-advertencia: #8f5d0c;
   --color-advertencia-fondo: #f6e9cc;
   --color-neutro: #5a463c;
 
   --color-deshabilitado-fondo: #ebe6df;
   --color-deshabilitado-texto: #a1968d;
+  --color-texto-invertido: #fff;
 
-  /* Tipografía */
   /* Fraunces se usa SOLO en el logo; el resto de la web usa DM Sans (la fuente de la web original). */
   --fuente-serif: 'Fraunces', Georgia, serif;
   --fuente-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Forma: cada nivel de jerarquía tiene su propio radio */
   --radio-pildora: 999px;
   --radio-tarjeta: 16px;
   --radio-boton: 12px;
   --radio-campo: 10px;
-  --sombra-tarjeta:
-    0 1px 2px rgba(43, 32, 27, 0.05),
-    0 10px 28px -16px rgba(43, 32, 27, 0.22);
+  --sombra-tarjeta: 0 1px 2px rgba(43, 32, 27, 0.05);
   --sombra-flotante:
     0 2px 4px rgba(43, 32, 27, 0.06),
     0 18px 40px -12px rgba(43, 32, 27, 0.28);
   --anillo-foco: 0 0 0 3px rgba(107, 44, 18, 0.14);
 
-  /* Movimiento */
   --curva-salida: cubic-bezier(0.23, 1, 0.32, 1);
   --curva-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
@@ -76,7 +70,6 @@ body {
   min-height: 100%;
 }
 
-/* Desplazamiento suave (p. ej. el enlace «Saltar al contenido»), salvo si el usuario pide menos movimiento. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -138,7 +131,6 @@ textarea {
   outline-offset: 2px;
 }
 
-/* ---------- Escala tipográfica ---------- */
 .t-titular {
   font: 800 40px/1.08 var(--fuente-sans);
   letter-spacing: -0.02em;
@@ -192,7 +184,6 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Superficies ---------- */
 .tarjeta {
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
@@ -234,7 +225,6 @@ textarea {
   min-width: 0;
 }
 
-/* ---------- Botones ---------- */
 .boton {
   display: inline-flex;
   align-items: center;
@@ -261,27 +251,36 @@ textarea {
 .boton--primario {
   background: var(--color-primario);
   color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 6px 14px -8px rgba(107, 44, 18, 0.55);
 }
-.boton--primario:hover:not(:disabled) {
-  background: var(--color-primario-al-pasar);
+.boton--contorno {
+  background: transparent;
+  border-color: var(--color-primario);
+  color: var(--color-primario);
 }
-.boton--cancelar {
-  background: var(--color-primario-claro);
+.boton--contorno:hover:not(:disabled) {
+  background: var(--color-primario);
   color: #fff;
 }
-.boton--cancelar:hover:not(:disabled) {
-  background: var(--color-primario-claro-al-pasar);
+.boton.esta-anadido {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+  animation: latido-anadido 0.2s ease-out;
+}
+@keyframes latido-anadido {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.boton--cancelar {
+  background: transparent;
+  color: var(--color-peligro);
+  margin-left: auto;
 }
 .boton--secundario {
   background: var(--color-superficie);
   border-color: var(--color-borde);
   color: var(--color-texto);
-}
-.boton--secundario:hover:not(:disabled) {
-  border-color: var(--color-texto-atenuado);
 }
 .boton--peligro {
   background: var(--color-peligro);
@@ -292,8 +291,23 @@ textarea {
   color: var(--color-texto);
   padding: 0 12px;
 }
-.boton--discreto:hover:not(:disabled) {
-  background: var(--color-arena);
+/* Hover solo con ratón: en el móvil se quedaría «pegado» tras tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .boton--primario:hover:not(:disabled) {
+    background: var(--color-primario-al-pasar);
+  }
+  .boton--cancelar:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+  .boton--secundario:hover:not(:disabled) {
+    border-color: var(--color-texto-atenuado);
+  }
+  .boton--peligro:hover:not(:disabled) {
+    background: var(--color-peligro-al-pasar);
+  }
+  .boton--discreto:hover:not(:disabled) {
+    background: var(--color-arena);
+  }
 }
 .boton--pequeno {
   height: 36px;
@@ -309,8 +323,6 @@ textarea {
   cursor: not-allowed;
 }
 
-/* ---------- Botones de filtro ---------- */
-/* Píldoras: la opción activa  */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -329,8 +341,10 @@ textarea {
     color 0.18s ease,
     transform 0.16s var(--curva-salida);
 }
-.chip:hover:not(:disabled):not(.esta-activo) {
-  border-color: var(--color-texto-atenuado);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover:not(:disabled):not(.esta-activo) {
+    border-color: var(--color-texto-atenuado);
+  }
 }
 .chip:active:not(:disabled) {
   transform: scale(0.96);
@@ -342,7 +356,6 @@ textarea {
   font-weight: 700;
 }
 
-/* ---------- Formularios ---------- */
 .campo {
   display: flex;
   flex-direction: column;
@@ -368,7 +381,7 @@ textarea {
 }
 .entrada::placeholder,
 .selector.sin-seleccion {
-  color: var(--color-deshabilitado-texto);
+  color: var(--color-texto-atenuado);
 }
 .selector.sin-seleccion option {
   color: var(--color-texto);
@@ -393,7 +406,6 @@ textarea {
   background-position: right 12px center;
   cursor: pointer;
 }
-/* Lista desplegable con el estilo de la página  */
 @supports (appearance: base-select) {
   .selector,
   .selector::picker(select) {
@@ -466,8 +478,6 @@ textarea {
   font-size: 13px;
 }
 
-/* ---------- Insignias de estado ---------- */
-/* Texto en negrita con el color del estado, sin fondo. */
 .insignia {
   display: inline-flex;
   align-items: center;
@@ -494,7 +504,6 @@ textarea {
   color: var(--color-texto);
 }
 
-/* ---------- Utilidades ---------- */
 .solo-lector-pantalla {
   position: absolute;
   width: 1px;
@@ -523,7 +532,6 @@ textarea {
   text-decoration: underline;
 }
 
-/* Enlace "Saltar al contenido":  */
 .saltar-contenido {
   position: fixed;
   top: 12px;
@@ -542,7 +550,6 @@ textarea {
   transform: none;
 }
 
-/* Entrada de cada página: un fundido corto de opacidad. */
 @keyframes entrada-pagina {
   from {
     opacity: 0;
@@ -563,5 +570,5 @@ textarea {
    La carta no, porque ya tiene su propia animación en el hero y se pisarían. */
 .estructura__principal > :not(router-outlet):not(app-pagina-carta) {
   display: block;
-  animation: entrada-pagina 0.25s ease-out;
+  animation: entrada-pagina 0.15s ease-out;
 }
