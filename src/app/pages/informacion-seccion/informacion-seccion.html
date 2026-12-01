@@ -48,7 +48,7 @@
       <app-tarjeta-indicador etiqueta="Productos en carta" [valor]="servicioProductos.carta().length" />
       <app-tarjeta-indicador etiqueta="Agotados ahora" [valor]="productosAgotados()" [tonoPista]="productosAgotados() ? 'alerta' : 'correcto'" [pista]="productosAgotados() ? 'Revisa la disponibilidad' : 'Todo disponible'" />
     </div>
-    <div class="fila">
+    <div class="fila fila--envolver">
       <a class="boton boton--secundario" routerLink="/admin/carta">Gestión de carta</a>
       <a class="boton boton--secundario" routerLink="/admin/cupones">Cupones</a>
       <a class="boton boton--secundario" routerLink="/admin/informes">Informes</a>

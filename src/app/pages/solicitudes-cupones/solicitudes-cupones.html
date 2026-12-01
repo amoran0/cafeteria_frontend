@@ -15,7 +15,7 @@
     <div class="rejilla-formulario columnas-2">
       <label class="campo">
         <span class="t-etiqueta">Código solicitado</span>
-        <input class="entrada" formControlName="codigo" [class.es-invalido]="formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid" />
+        <input class="entrada" formControlName="codigo" [class.es-invalido]="formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid)" />
       </label>
       <label class="campo">
         <span class="t-etiqueta">Descuento fijo (€)</span>
@@ -40,7 +40,7 @@
     </div>
     <label class="campo">
       <span class="t-etiqueta">Email destinatario</span>
-      <input class="entrada" type="email" formControlName="email" [class.es-invalido]="formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid" />
+      <input class="entrada" type="email" formControlName="email" [class.es-invalido]="formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid)" />
     </label>
     <button type="submit" class="boton boton--primario">Generar para solicitud</button>
 
@@ -65,7 +65,7 @@
     <label class="campo">
       <span class="t-etiqueta">Email</span>
       <input class="entrada" type="email" formControlName="email" autocomplete="email"
-        [class.es-invalido]="formularioComprobacion.controls.email.touched && formularioComprobacion.controls.email.invalid" />
+        [class.es-invalido]="formularioComprobacion.controls.email.touched && formularioComprobacion.controls.email.invalid" [attr.aria-invalid]="!!(formularioComprobacion.controls.email.touched && formularioComprobacion.controls.email.invalid)" />
       @if (formularioComprobacion.controls.email.touched && formularioComprobacion.controls.email.invalid) {
         <span class="error-campo">Introduce un email válido.</span>
       }

@@ -9,14 +9,13 @@ export interface OpcionFiltro<T extends string = string> {
   selector: 'app-grupo-filtros',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="grupo-filtros" role="radiogroup" [attr.aria-label]="etiqueta()">
+    <div class="grupo-filtros" role="group" [attr.aria-label]="etiqueta()">
       @for (opcion of opciones(); track opcion.valor) {
         <button
           type="button"
-          role="radio"
           class="chip"
           [class.esta-activo]="valor() === opcion.valor"
-          [attr.aria-checked]="valor() === opcion.valor"
+          [attr.aria-pressed]="valor() === opcion.valor"
           (click)="valor.set(opcion.valor)"
         >
           {{ opcion.texto }}

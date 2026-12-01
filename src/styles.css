@@ -6,6 +6,8 @@
   --color-superficie: #fffefb;
   --color-borde: #e2dacf;
   --color-borde-fuerte: #cdc2b4;
+  /* Borde de campos de formulario: 3:1 sobre la superficie (WCAG 1.4.11). */
+  --color-borde-campo: #948678;
   --color-arena: #ebe3d7;
   --color-acento: #e8d1a7;
   --color-primario: #6b2c12;
@@ -196,6 +198,7 @@ textarea {
 }
 .tarjeta__cabecera {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -367,7 +370,7 @@ textarea {
   width: 100%;
   height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--color-borde);
+  border: 1px solid var(--color-borde-campo);
   border-radius: var(--radio-campo);
   background: var(--color-superficie);
   font: 400 14px var(--fuente-sans);
@@ -377,7 +380,7 @@ textarea {
 }
 .entrada:hover:not(:focus),
 .selector:hover:not(:focus) {
-  border-color: var(--color-borde-fuerte);
+  border-color: var(--color-texto-atenuado);
 }
 .entrada::placeholder,
 .selector.sin-seleccion {

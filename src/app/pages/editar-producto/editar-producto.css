@@ -16,9 +16,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 4px 4px 4px 12px;
-  border: 1px solid var(--color-borde);
+  border: 1px solid var(--color-borde-campo);
   border-radius: var(--radio-campo);
   background: var(--color-superficie);
   cursor: pointer;
@@ -34,11 +34,15 @@
   gap: 6px;
 }
 .alergenos__fichas .insignia {
+  min-height: 28px;
+  padding: 0 8px;
   border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--color-advertencia-fondo);
   cursor: pointer;
 }
 .alergenos__vacio {
-  color: var(--color-deshabilitado-texto);
+  color: var(--color-texto-atenuado);
 }
 .alergenos__desplegable {
   display: grid;

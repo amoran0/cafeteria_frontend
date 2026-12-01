@@ -22,7 +22,7 @@
           <div class="fila">
             <div class="entrada-con-icono expandir">
               <app-icono nombre="vale" [tamano]="15" />
-              <input id="cupon" class="entrada" [class.es-invalido]="errorCupon()" [value]="codigoCuponEscrito()"
+              <input id="cupon" class="entrada" [class.es-invalido]="errorCupon()" [attr.aria-invalid]="!!(errorCupon())" [value]="codigoCuponEscrito()"
                 (input)="codigoCuponEscrito.set($any($event.target).value)" placeholder="Ej.: CAFE10" autocomplete="off" />
             </div>
             @if (cuponAplicado()) {
@@ -53,7 +53,7 @@
           <div class="fila">
             <div class="entrada-con-icono expandir">
               <app-icono nombre="tarjeta-identidad" [tamano]="15" />
-              <input id="dni" class="entrada" [class.es-invalido]="errorDni()" [value]="dniEscrito()"
+              <input id="dni" class="entrada" [class.es-invalido]="errorDni()" [attr.aria-invalid]="!!(errorDni())" [value]="dniEscrito()"
                 (input)="dniEscrito.set($any($event.target).value)" placeholder="12345678Z" maxlength="9" autocomplete="off" />
             </div>
             <button type="submit" class="boton boton--primario">Validar</button>

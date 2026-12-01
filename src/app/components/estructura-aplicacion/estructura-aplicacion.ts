@@ -28,8 +28,8 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
       </button>
       <app-barra-lateral id="menu-lateral" class="estructura__navegacion" />
       <div class="estructura__fondo" (click)="menuAbierto.set(false)"></div>
-      <div class="estructura__contenido">
-        <main class="estructura__principal" id="contenido">
+      <div class="estructura__contenido" [attr.inert]="menuAbierto() ? '' : null">
+        <main class="estructura__principal" id="contenido" tabindex="-1">
           <router-outlet />
           @if (autenticacion.rol() === 'cliente' && servicioCarrito.unidades() && !rutaActual().startsWith('/pedido')) {
             <a class="barra-pedido boton boton--primario" routerLink="/pedido">

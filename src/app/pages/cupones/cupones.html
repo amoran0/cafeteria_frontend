@@ -57,7 +57,7 @@
 
     <label class="campo">
       <span class="t-etiqueta">Código</span>
-      <input class="entrada" formControlName="codigo" placeholder="TARDES15" [readonly]="!!codigoEnEdicion()" [class.es-invalido]="campoInvalido('codigo')" autocomplete="off" />
+      <input class="entrada" formControlName="codigo" placeholder="TARDES15" [readonly]="!!codigoEnEdicion()" [class.es-invalido]="campoInvalido('codigo')" [attr.aria-invalid]="!!(campoInvalido('codigo'))" autocomplete="off" />
       @if (campoInvalido('codigo')) {
         <span class="error-campo">De 4 a 16 letras o números, sin espacios.</span>
       }
@@ -88,7 +88,7 @@
       </label>
       <label class="campo">
         <span class="t-etiqueta">Hasta</span>
-        <input class="entrada" type="date" formControlName="hasta" [class.es-invalido]="formulario.hasError('fechas')" />
+        <input class="entrada" type="date" formControlName="hasta" [class.es-invalido]="formulario.hasError('fechas')" [attr.aria-invalid]="!!(formulario.hasError('fechas'))" />
       </label>
     </div>
     @if (formulario.hasError('fechas')) {
@@ -120,7 +120,7 @@
     <label class="campo">
       <span class="t-etiqueta">Email personal {{ formulario.controls.destinatario.value === 'personal' ? '' : '(opcional)' }}</span>
       <input class="entrada" type="email" formControlName="email" placeholder="cliente@ejemplo.com"
-        [class.es-invalido]="campoInvalido('email') || (formulario.hasError('emailRequerido') && formulario.controls.email.touched)" />
+        [class.es-invalido]="campoInvalido('email') || (formulario.hasError('emailRequerido') && formulario.controls.email.touched)" [attr.aria-invalid]="!!(campoInvalido('email') || (formulario.hasError('emailRequerido') && formulario.controls.email.touched))" />
       @if (formulario.hasError('emailRequerido') && formulario.controls.email.touched) {
         <span class="error-campo">Un cupón personal necesita el email del cliente.</span>
       }

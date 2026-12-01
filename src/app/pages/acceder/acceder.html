@@ -1,13 +1,13 @@
 <app-cabecera-pagina titulo="Acceder" subtitulo="Inicia sesión para hacer pedidos o gestionar la cafetería." />
 
-<div class="acceso mx-auto d-flex flex-column gap-4">
+<div class="acceso">
   <form class="tarjeta tarjeta--amplia pila" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
     <h2 class="t-titulo-3">Iniciar sesión</h2>
 
     <label class="campo">
       <span class="t-etiqueta">Email</span>
       <input class="entrada" type="email" formControlName="email" autocomplete="email"
-        [class.es-invalido]="formulario.controls.email.touched && formulario.controls.email.invalid" />
+        [class.es-invalido]="formulario.controls.email.touched && formulario.controls.email.invalid" [attr.aria-invalid]="!!(formulario.controls.email.touched && formulario.controls.email.invalid)" />
       @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
         <span class="error-campo">Introduce un email válido.</span>
       }
@@ -16,7 +16,7 @@
     <label class="campo">
       <span class="t-etiqueta">Contraseña</span>
       <input class="entrada" type="password" formControlName="contrasena" autocomplete="current-password"
-        [class.es-invalido]="formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid" />
+        [class.es-invalido]="formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid" [attr.aria-invalid]="!!(formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid)" />
       @if (formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid) {
         <span class="error-campo">Mínimo 6 caracteres.</span>
       }

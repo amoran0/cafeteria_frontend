@@ -58,6 +58,9 @@ const TITULO_Y_SUBTITULO_POR_SECCION: Record<Seccion, [titulo: string, subtitulo
       margin: 0;
       font-weight: 700;
     }
+    .fila--envolver {
+      flex-wrap: wrap;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

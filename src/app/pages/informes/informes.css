@@ -54,7 +54,7 @@
   border-radius: var(--radio-campo);
   background: var(--color-informacion-fondo);
   color: var(--color-informacion);
-  font-size: 12px;
+  font-size: 13px;
 }
 .ranking {
   list-style: none;

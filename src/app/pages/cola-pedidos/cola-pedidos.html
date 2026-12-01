@@ -21,7 +21,6 @@
     [pista]="servicioPedidos.pendienteMasAntiguo() ? 'Más antiguo: ' + formatearEspera(minutosEsperaMasAntiguo()) : 'Sin pendientes'" />
   <app-tarjeta-indicador etiqueta="En preparación" [valor]="servicioPedidos.cantidadPorEstado().en_preparacion" pista="En barra ahora" />
   <app-tarjeta-indicador etiqueta="Listos" [valor]="servicioPedidos.cantidadPorEstado().listo" pista="Esperando recogida" />
-  <app-tarjeta-indicador etiqueta="Tiempo medio" valor="6:24" pista="−1:10 vs. ayer" />
 </div>
 
 @if (servicioPedidos.pendienteMasAntiguo(); as pendienteMasAntiguo) {

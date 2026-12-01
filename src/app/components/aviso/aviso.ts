@@ -42,7 +42,7 @@ const ICONO_POR_TONO: Record<TonoAviso, NombreIcono> = {
       align-items: flex-start;
       padding: 14px;
       border-radius: var(--radio-campo);
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.45;
     }
     .aviso__icono {
@@ -55,7 +55,7 @@ const ICONO_POR_TONO: Record<TonoAviso, NombreIcono> = {
       gap: 2px;
     }
     .aviso__titulo {
-      font: 700 13px var(--fuente-sans);
+      font: 700 14px var(--fuente-sans);
     }
     .aviso__texto {
       color: var(--color-texto);

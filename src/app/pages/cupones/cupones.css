@@ -59,3 +59,18 @@
 .cupon__acciones {
   gap: 4px;
 }
+@media (max-width: 600px) {
+  .cupon {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .cupon > .expandir {
+    flex-basis: 100%;
+  }
+  .cupon__datos {
+    width: auto;
+  }
+  .cupon__fechas :first-child {
+    width: auto;
+  }
+}

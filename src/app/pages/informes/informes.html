@@ -9,8 +9,8 @@
 @if (metricas(); as metricasDia) {
   <div class="indicadores">
     <app-tarjeta-indicador [etiqueta]="'Ventas del día · ' + formatearFecha(metricasDia.fecha)" [valor]="formatearEuros(metricasDia.ventas)" pista="Solo pedidos entregados" />
-    <app-tarjeta-indicador etiqueta="Pedidos" [valor]="metricasDia.pedidos" [pista]="'+' + metricasDia.variacionPedidosAyer + ' pedidos vs. ayer'" />
-    <app-tarjeta-indicador etiqueta="Ticket medio" [valor]="formatearEuros(metricasDia.ticketMedio)" [pista]="'+' + formatearEuros(metricasDia.variacionTicketAyer) + ' vs. ayer'" />
+    <app-tarjeta-indicador etiqueta="Pedidos" [valor]="metricasDia.pedidos" [pista]="(metricasDia.variacionPedidosAyer > 0 ? '+' : '') + metricasDia.variacionPedidosAyer + ' pedidos vs. ayer'" />
+    <app-tarjeta-indicador etiqueta="Ticket medio" [valor]="formatearEuros(metricasDia.ticketMedio)" [pista]="(metricasDia.variacionTicketAyer > 0 ? '+' : '') + formatearEuros(metricasDia.variacionTicketAyer) + ' vs. ayer'" />
     <app-tarjeta-indicador etiqueta="Descuentos" [valor]="formatearEuros(metricasDia.descuentos)" [pista]="porcentajeDescuentos().toLocaleString('es-ES') + ' % sobre ventas'" />
   </div>
 }

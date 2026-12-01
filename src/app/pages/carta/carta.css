@@ -1,5 +1,22 @@
 .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 48px;
   margin-bottom: 56px;
+}
+.hero__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.hero__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
 }
 .hero__titulo {
   font: 800 clamp(38px, 4.6vw, 58px) / 1.05 var(--fuente-sans);
@@ -36,13 +53,13 @@
 }
 .hero__titulo,
 .hero__entradilla,
-.hero .gap-2 {
+.hero__acciones {
   animation: hero-texto 0.5s var(--curva-salida) backwards;
 }
 .hero__entradilla {
   animation-delay: 0.08s;
 }
-.hero .gap-2 {
+.hero__acciones {
   animation-delay: 0.16s;
 }
 @keyframes hero-revelar {
@@ -127,6 +144,8 @@
 
 @media (max-width: 991.98px) {
   .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
     margin-bottom: 40px;
   }
   .hero__imagen {

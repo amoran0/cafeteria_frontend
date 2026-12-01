@@ -25,7 +25,7 @@ import { Icono } from '../icono/icono';
     @media (hover: hover) and (pointer: fine) { .selector-cantidad__boton:hover:not(:disabled) { border-color: var(--color-texto-atenuado); } }
     .selector-cantidad__boton:disabled { color: var(--color-deshabilitado-texto); cursor: not-allowed; opacity: .6; }
     .selector-cantidad__valor { width: 40px; display: flex; flex-direction: column; align-items: center; font-size: 13px; }
-    .selector-cantidad__valor span { font-size: 9px; color: var(--color-texto-atenuado); }
+    .selector-cantidad__valor span { font-size: 11px; white-space: nowrap; color: var(--color-texto-atenuado); }
   `,
 })
 export class SelectorCantidad {

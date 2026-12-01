@@ -1,5 +1,9 @@
 .acceso {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   max-width: 440px;
+  margin-inline: auto;
 }
 
 /* ---- Accesos de demostración: se puede borrar junto con su bloque en el HTML ---- */
