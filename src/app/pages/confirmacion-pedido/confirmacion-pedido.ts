@@ -75,7 +75,7 @@ export class PaginaConfirmacionPedido {
     this.enviando.set(true);
     this.errorEnvio.set(null);
     this.servicioPedidos.confirmar().subscribe({
-      next: () => this.enrutador.navigateByUrl('/mis-pedidos'),
+      next: () => this.enrutador.navigateByUrl('/historial-pedidos'),
       error: (errorConfirmando: Error) => {
         this.errorEnvio.set(errorConfirmando.message);
         this.enviando.set(false);

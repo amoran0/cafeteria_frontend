@@ -23,4 +23,5 @@ export interface Credenciales {
 
 export interface DatosRegistro extends Credenciales {
   dni: string;
+  repetirContrasena: string;
 }

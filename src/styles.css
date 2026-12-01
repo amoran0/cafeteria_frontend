@@ -439,9 +439,7 @@ textarea {
     cursor: pointer;
   }
   .selector option::checkmark {
-    order: 1;
-    margin-left: auto;
-    color: var(--color-acento);
+    display: none;
   }
   .selector option:hover,
   .selector option:focus-visible {

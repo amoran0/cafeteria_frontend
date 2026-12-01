@@ -26,7 +26,7 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioCarrito } from '../../services/servicio-carrito';
 import { ServicioProductos } from '../../services/servicio-productos';
 
-const PRODUCTOS_POR_PAGINA = 6;
+const PRODUCTOS_POR_PAGINA = 10;
 
 const PRECIO_MAXIMO_SIN_FILTRO = 15;
 
@@ -56,9 +56,8 @@ export class PaginaCarta {
 
   protected readonly opcionesTipoProducto: OpcionFiltro[] = [
     { valor: 'todos', texto: 'Todos' },
-    { valor: 'cafe', texto: 'Café' },
+    { valor: 'bebida', texto: 'Bebidas' },
     { valor: 'comida', texto: 'Comida' },
-    { valor: 'frios', texto: 'Fríos' },
   ];
   protected readonly opcionesDisponibilidad: OpcionFiltro[] = [
     { valor: 'todos', texto: 'Todos' },

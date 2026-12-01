@@ -6,28 +6,3 @@
   margin-inline: auto;
 }
 
-/* ---- Accesos de demostración: se puede borrar junto con su bloque en el HTML ---- */
-.demo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-campo);
-  background: var(--color-superficie);
-  text-align: left;
-  cursor: pointer;
-}
-.demo .expandir {
-  display: flex;
-  flex-direction: column;
-}
-@media (hover: hover) and (pointer: fine) {
-  .demo:hover {
-    border-color: var(--color-texto-atenuado);
-  }
-}
-.demo .insignia {
-  width: 84px;
-}

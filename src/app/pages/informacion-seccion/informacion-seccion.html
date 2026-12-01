@@ -27,7 +27,6 @@
     @if (autenticacion.usuario(); as usuario) {
       <div class="tarjeta tarjeta--amplia">
         <dl>
-          <dt class="t-etiqueta">Nombre</dt><dd>{{ usuario.nombre }}</dd>
           <dt class="t-etiqueta">Email</dt><dd>{{ usuario.email }}</dd>
           <dt class="t-etiqueta">Socio FitZone</dt><dd>{{ usuario.dniSocio ? 'Sí · DNI ' + usuario.dniSocio : 'No' }}</dd>
         </dl>

@@ -1,11 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, forkJoin, map, of, tap } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
 import {
   AlergenoApi,
   CategoriaApi,
   CategoriaListadoApi,
   PaginaApi,
   ProductoApi,
+  ProductoCartaApi,
 } from '../models/api';
 import { Alergeno, Categoria, EstadoProducto, Producto } from '../models/producto';
 import { PaginaResultados } from '../models/pagina';
@@ -16,6 +17,7 @@ import {
   mapearCategoriaListado,
   mapearPagina,
   mapearProducto,
+  mapearProductoCarta,
   productoAPeticion,
 } from '../utils/mapeadores';
 
@@ -55,8 +57,9 @@ export class ServicioProductos {
     this.cargando.set(true);
     forkJoin({
       categorias: this.api.obtener<CategoriaListadoApi[]>('/categorias'),
-      alergenos: this.api.obtener<AlergenoApi[]>('/alergenos'),
-      productos: this.api.obtener<PaginaApi<ProductoApi>>('/productos', {
+      // La API todavía no tiene /alergenos: si falla, la carta carga sin filtro de alérgenos
+      alergenos: this.api.obtener<AlergenoApi[]>('/alergenos').pipe(catchError(() => of([]))),
+      productos: this.api.obtener<PaginaApi<ProductoCartaApi>>('/productos', {
         incluirInactivos: true,
         size: TAMANO_CATALOGO_COMPLETO,
       }),
@@ -64,7 +67,7 @@ export class ServicioProductos {
       next: ({ categorias, alergenos, productos }) => {
         this.categoriasCargadas.set(categorias.map(mapearCategoriaListado));
         this.alergenosCargados.set(alergenos);
-        this.productosCargados.set(productos.content.map(mapearProducto));
+        this.productosCargados.set(productos.content.map(mapearProductoCarta));
         this.error.set(null);
         this.cargando.set(false);
       },
@@ -84,9 +87,29 @@ export class ServicioProductos {
       idsCategorias: this.categoriasCargadas().map((categoria) => categoria.id),
       idAlergenoPorNombre: this.idAlergenoPorNombre(),
     });
-    return this.api
-      .obtener<PaginaApi<ProductoApi>>('/productos', parametros)
-      .pipe(map((paginaApi) => mapearPagina(paginaApi, mapearProducto)));
+    const idsDelGrupo = parametros['categoriaId'] as string[] | undefined;
+    if (!idsDelGrupo) {
+      return this.api
+        .obtener<PaginaApi<ProductoCartaApi>>('/productos', parametros)
+        .pipe(map((paginaApi) => mapearPagina(paginaApi, mapearProductoCarta)));
+    }
+    // La API solo admite un `categoriaId`: con Bebidas o Comida se pide la carta
+    // completa (con el resto de filtros) y aquí se filtra por grupo y se pagina.
+    const parametrosSinCategoria = { ...parametros, categoriaId: undefined, page: 0, size: TAMANO_CATALOGO_COMPLETO };
+    return this.api.obtener<PaginaApi<ProductoCartaApi>>('/productos', parametrosSinCategoria).pipe(
+      map((paginaApi) => {
+        const delGrupo = paginaApi.content
+          .map(mapearProductoCarta)
+          .filter((producto) => idsDelGrupo.includes(producto.categoriaId));
+        return {
+          content: delGrupo.slice(pagina * tamanoPagina, (pagina + 1) * tamanoPagina),
+          number: pagina,
+          size: tamanoPagina,
+          totalElements: delGrupo.length,
+          totalPages: Math.max(1, Math.ceil(delGrupo.length / tamanoPagina)),
+        };
+      }),
+    );
   }
 
   porId(id: string): Producto | undefined {

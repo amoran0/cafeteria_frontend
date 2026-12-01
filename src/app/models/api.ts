@@ -45,6 +45,16 @@ export interface ProductoApi {
   alergenos: AlergenoApi[];
 }
 
+/** Cada producto de `GET /productos` (proyección ProductoCartaVista): sin alérgenos ni `activa`. */
+export interface ProductoCartaApi {
+  idProducto: string;
+  nombre: string;
+  descripcion: string | null;
+  precioVenta: number;
+  disponible: boolean;
+  categoria: { idCategoria: string; nombre: string };
+}
+
 export interface ProductoPeticionApi {
   categoriaId: string;
   nombre: string;
@@ -100,7 +110,8 @@ export interface PedidoApi {
 
 /** Cuerpo de `POST /pedidos`. Totales, IVA y turno los calcula siempre el servidor. */
 export interface PedidoPeticionApi {
-  clienteId: string;
+  /** Un CLIENTE no lo manda: la API saca su ficha del token. */
+  clienteId?: string | null;
   lineas: { productoId: string; cantidad: number }[];
   codigoCupon?: string | null;
   dniSocio?: string | null;
@@ -179,18 +190,19 @@ export interface UsuarioApi {
   dni: string | null;
 }
 
+/** `LoginResponse` de la API: solo el token. El usuario se saca de sus claims (`sub`, `nombre`, `rol`). */
 export interface SesionApi {
   token: string;
-  usuario: UsuarioApi;
 }
 
 export interface LoginPeticionApi {
   email: string;
-  contrasena: string;
+  password: string;
 }
 
+/** `UsuarioDTO` de la API. */
 export interface RegistroPeticionApi {
   email: string;
-  dni?: string;
-  contrasena: string;
+  password: string;
+  confirmPassword: string;
 }

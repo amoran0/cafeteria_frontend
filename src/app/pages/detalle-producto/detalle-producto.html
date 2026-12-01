@@ -48,11 +48,11 @@
         <app-aviso tono="peligro" titulo="Temporalmente agotado">
           No puede añadirse al pedido. Pregunta al equipo o vuelve a consultar más tarde.
         </app-aviso>
-        <button type="button" class="boton" disabled><app-icono nombre="bolsa-compra" /> No disponible</button>
+        <button type="button" class="boton" disabled>No disponible</button>
       } @else {
         <div class="fila">
           <button type="button" class="boton boton--contorno" [class.esta-anadido]="anadido()" (click)="anadirAlPedido()">
-            <app-icono nombre="bolsa-compra" />
+            <app-icono [nombre]="autenticacion.rol() === 'cliente' ? 'bolsa-compra' : 'iniciar-sesion'" />
             {{ anadido() ? 'Añadido' : autenticacion.rol() === 'cliente' ? 'Añadir al pedido' : 'Accede para pedir' }}
           </button>
           @if (anadido()) {

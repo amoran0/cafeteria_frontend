@@ -37,7 +37,7 @@ export class ServicioAutenticacion {
   iniciarSesion(credenciales: Credenciales): Observable<Sesion> {
     const cuerpo: LoginPeticionApi = {
       email: credenciales.email.trim().toLowerCase(),
-      contrasena: credenciales.contrasena,
+      password: credenciales.contrasena,
     };
     return this.api.crear<SesionApi>('/auth/login', cuerpo).pipe(
       map(mapearSesion),
@@ -46,11 +46,11 @@ export class ServicioAutenticacion {
   }
 
   registrar(datos: DatosRegistro): Observable<Sesion> {
-    const dniNormalizado = datos.dni.trim().toUpperCase();
+    // La API no recibe DNI en el registro (UsuarioDTO: email, password, confirmPassword)
     const cuerpo: RegistroPeticionApi = {
       email: datos.email.trim().toLowerCase(),
-      contrasena: datos.contrasena,
-      ...(dniNormalizado && { dni: dniNormalizado }),
+      password: datos.contrasena,
+      confirmPassword: datos.repetirContrasena,
     };
     return this.api.crear<SesionApi>('/auth/registro', cuerpo).pipe(
       map(mapearSesion),

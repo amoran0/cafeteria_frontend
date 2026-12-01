@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, forkJoin, map } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { ProductoTopApi, VentaFranjaApi, VentasDiaApi } from '../models/api';
 import { MetricasDia, RankingProducto, VentaFranja } from '../models/informe';
 import { ServicioApi } from './servicio-api';
@@ -45,7 +45,9 @@ export class ServicioInformes {
   }
 
   ventasPorFranja(fecha: string): Observable<VentaFranja[]> {
+    // La API todavía no tiene /informes/ventas-franja: si falla, el gráfico sale vacío y el resto del informe carga
     return this.api.obtener<VentaFranjaApi[]>('/informes/ventas-franja', { fecha }).pipe(
+      catchError(() => of([] as VentaFranjaApi[])),
       map((franjas) =>
         franjas.map((franja) => ({
           hora: `${String(franja.hora).padStart(2, '0')} h`,

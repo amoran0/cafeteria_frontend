@@ -7,6 +7,7 @@ import {
   PaginaApi,
   PedidoApi,
   ProductoApi,
+  ProductoCartaApi,
   ProductoPeticionApi,
   RolApi,
   SesionApi,
@@ -59,6 +60,22 @@ export function mapearProducto(dto: ProductoApi): Producto {
     estado,
     nota: NOTA_POR_ESTADO[estado],
     ...imagenesDeProducto(dto.id),
+  };
+}
+
+/** Producto del listado de la carta: la API no manda alérgenos y solo devuelve productos activos. */
+export function mapearProductoCarta(dto: ProductoCartaApi): Producto {
+  const estado = estadoDeProducto({ activa: true, disponible: dto.disponible });
+  return {
+    id: dto.idProducto,
+    nombre: dto.nombre,
+    descripcion: dto.descripcion ?? '',
+    precio: dto.precioVenta,
+    categoriaId: dto.categoria.idCategoria,
+    alergenos: [],
+    estado,
+    nota: NOTA_POR_ESTADO[estado],
+    ...imagenesDeProducto(dto.idProducto),
   };
 }
 
@@ -199,6 +216,21 @@ export function mapearUsuario(dto: UsuarioApi): Usuario {
   };
 }
 
+/** Lee el payload del JWT (base64url) para sacar el usuario, ya que la API solo devuelve el token. */
+function leerClaims(token: string): { sub: string; nombre?: string; rol: RolApi } {
+  const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  const bytes = Uint8Array.from(atob(payload), (letra) => letra.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 export function mapearSesion(dto: SesionApi): Sesion {
-  return { token: dto.token, usuario: mapearUsuario(dto.usuario) };
+  const claims = leerClaims(dto.token);
+  const usuario: Usuario = {
+    id: claims.sub,
+    clienteId: null,
+    nombre: claims.nombre ?? claims.sub,
+    email: claims.sub,
+    rol: ROL_DE_API[claims.rol],
+  };
+  return { token: dto.token, usuario };
 }

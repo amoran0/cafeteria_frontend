@@ -16,7 +16,7 @@ interface ConfiguracionRol {
 const CONFIGURACION_POR_ROL: Record<Rol, ConfiguracionRol> = {
   publico: {
     etiqueta: 'Público',
-    icono: 'mundo',
+    icono: 'usuario',
     menu: [
       { texto: 'Carta', ruta: '/carta' },
       { texto: 'Cómo pedir', ruta: '/como-pedir' },
@@ -30,13 +30,13 @@ const CONFIGURACION_POR_ROL: Record<Rol, ConfiguracionRol> = {
     menu: [
       { texto: 'Carta', ruta: '/carta' },
       { texto: 'Mi pedido', ruta: '/pedido' },
-      { texto: 'Mis pedidos', ruta: '/mis-pedidos' },
+      { texto: 'Historial de pedidos', ruta: '/historial-pedidos' },
       { texto: 'Mi perfil', ruta: '/perfil' },
     ],
   },
   barista: {
     etiqueta: 'Barista',
-    icono: 'vaso-refresco',
+    icono: 'taza-cafe',
     menu: [
       { texto: 'Cola de pedidos', ruta: '/barista/cola' },
       { texto: 'Disponibilidad', ruta: '/barista/disponibilidad' },

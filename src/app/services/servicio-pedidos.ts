@@ -23,9 +23,10 @@ export class ServicioPedidos {
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
 
+  // Con rol CLIENTE la API ya devuelve solo sus pedidos (el cliente sale del token)
   readonly misPedidos = computed(() =>
-    this.todosLosPedidos()
-      .filter((pedido) => pedido.clienteId === this.autenticacion.usuario()?.clienteId)
+    (this.autenticacion.rol() === 'cliente' ? this.todosLosPedidos() : [])
+      .slice()
       .sort((pedidoA, pedidoB) => pedidoB.fecha.localeCompare(pedidoA.fecha)),
   );
   readonly pedidoActivo = computed(
@@ -78,7 +79,6 @@ export class ServicioPedidos {
     this.cargando.set(true);
     this.api
       .obtener<PaginaApi<PedidoApi>>('/pedidos', {
-        clienteId: usuario.rol === 'cliente' ? usuario.clienteId : undefined,
         sort: 'fecha,desc',
         size: TAMANO_LISTADO_PEDIDOS,
       })
@@ -97,12 +97,10 @@ export class ServicioPedidos {
   }
 
   buscarMisPedidos(pagina: number, tamanoPagina: number): Observable<PaginaResultados<Pedido>> {
-    const clienteId = this.autenticacion.usuario()?.clienteId;
-    if (!clienteId)
+    if (this.autenticacion.rol() !== 'cliente')
       return throwError(() => new Error('Inicia sesión como cliente para ver tus pedidos.'));
     return this.api
       .obtener<PaginaApi<PedidoApi>>('/pedidos', {
-        clienteId,
         page: pagina,
         size: tamanoPagina,
         sort: 'fecha,desc',
@@ -146,11 +144,9 @@ export class ServicioPedidos {
    * el pedido que se guarda y se muestra es el que devuelve la API.
    */
   confirmar(): Observable<Pedido> {
-    const clienteId = this.autenticacion.usuario()?.clienteId;
-    if (!clienteId)
+    if (this.autenticacion.rol() !== 'cliente')
       return throwError(() => new Error('Inicia sesión como cliente para hacer un pedido.'));
     const cuerpo: PedidoPeticionApi = {
-      clienteId,
       lineas: this.servicioCarrito.validas().map((linea) => linea.aLineaDePedido()),
       codigoCupon: this.servicioCarrito.codigoCupon(),
       dniSocio: this.servicioCarrito.dniSocio(),

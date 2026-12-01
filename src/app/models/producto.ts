@@ -1,7 +1,7 @@
 export type Alergeno = string;
 
 
-export type GrupoCarta = 'cafe' | 'comida' | 'frios';
+export type GrupoCarta = 'bebida' | 'comida';
 
 /**
  * - `disponible`: se puede pedir.

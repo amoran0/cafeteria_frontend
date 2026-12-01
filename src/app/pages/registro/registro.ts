@@ -66,8 +66,8 @@ export class PaginaRegistro {
     }
     this.enviando.set(true);
     this.error.set(null);
-    const { email, dni, contrasena } = this.formulario.getRawValue();
-    this.autenticacion.registrar({ email, dni, contrasena }).subscribe({
+    const { email, dni, contrasena, repetirContrasena } = this.formulario.getRawValue();
+    this.autenticacion.registrar({ email, dni, contrasena, repetirContrasena }).subscribe({
       next: (sesion) => this.enrutador.navigateByUrl(INICIO_POR_ROL[sesion.usuario.rol]),
       error: (errorRegistro: Error) => {
         this.error.set(errorRegistro.message || 'No se ha podido crear la cuenta.');

@@ -5,7 +5,6 @@ import { Aviso } from '../../components/aviso/aviso';
 import { Icono } from '../../components/icono/icono';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
 import { ServicioAutenticacion, INICIO_POR_ROL } from '../../services/servicio-autenticacion';
-import { entorno } from '../../../entornos/entorno';
 
 @Component({
   selector: 'app-pagina-acceder',
@@ -26,12 +25,6 @@ export class PaginaAcceder {
   });
   protected readonly enviando = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly usuariosDemostracion = entorno.cuentasDemostracion;
-  protected readonly etiquetaPorRol: Record<string, string> = {
-    cliente: 'Cliente',
-    barista: 'Barista',
-    admin: 'Admin',
-  };
 
   protected enviar(): void {
     if (this.formulario.invalid) {
@@ -50,8 +43,4 @@ export class PaginaAcceder {
     });
   }
 
-  protected entrarComo(email: string, contrasena: string): void {
-    this.formulario.setValue({ email, contrasena });
-    this.enviar();
-  }
 }

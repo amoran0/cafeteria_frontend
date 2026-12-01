@@ -12,18 +12,16 @@ npm start          # http://localhost:4200  (entra por localhost, no por 127.0.0
 npm run build      # compilación de producción en dist/
 ```
 
-Con `usarDatosSimulados: true` (por defecto en desarrollo) no hace falta el backend. Para usar la
-API real, arranca antes el backend en `http://localhost:8081` (ver «Conectar la API real»).
+Antes hay que arrancar el backend en `http://localhost:8081` (ver «Conectar la API real»).
 
 ## Roles y cuentas de prueba
 
-Son las cuentas del **script SQL de la base de datos**, así que valen igual con datos simulados y con la API real.
-En **Acceder** hay botones de acceso rápido (solo en desarrollo, `entorno.cuentasDemostracion`).
+Son las cuentas del **script SQL de la base de datos**.
 
 | Rol      | Email                          | Contraseña            | Inicio          | Vistas |
 | -------- | ------------------------------ | --------------------- | --------------- | ------ |
 | Público  | —                              | —                     | `/carta`        | Carta, Detalle del producto, Cómo funciona, Acceder, Crear cuenta |
-| Cliente  | `carlos.gomez@gmail.com`       | `hash_pass_123`       | `/carta`        | Realiza tu pedido, Descuento y confirmación, Mis pedidos, Perfil |
+| Cliente  | `carlos.gomez@gmail.com`       | `hash_pass_123`       | `/carta`        | Realiza tu pedido, Descuento y confirmación, Historial de pedidos, Perfil |
 | Cliente  | `maria.lopez@yahoo.com`        | `hash_pass_456`       | `/carta`        | (tiene el cupón personal `SOLOMARIA`) |
 | Barista  | `marcos.barista@cafeteria.com` | `hash_pass_barista1`  | `/barista/cola` | Cola de pedidos, Disponibilidad, Turno |
 | Camarero | `lucia.camarera@cafeteria.com` | `hash_pass_camarero2` | `/barista/cola` | Las mismas que el barista |
@@ -41,8 +39,6 @@ src/app
 │                    descuento.ts, linea-carrito.ts: clases del dominio
 ├── services       → servicio-api (HttpClient) y uno por recurso: productos, pedidos, carrito, cupones,
 │                    informes, autenticacion
-├── simulacion     → servidor simulado (solo con usarDatosSimulados): datos del script SQL,
-│                    rutas, reglas de negocio y errores iguales que la API
 ├── components     → reutilizables: estructura, barra lateral, tarjetas, etiquetas, avisos, paginador…
 ├── pages          → una carpeta por vista
 ├── guards         → guarda-rol.ts (sesión y rol, vía `data.roles`), guarda-sesion.ts (solo invitados)
@@ -51,7 +47,7 @@ src/app
 │                    presentacion.ts (imágenes y grupos de la carta), calculos.ts, validaciones.ts, formato.ts…
 ├── rutas.ts
 └── configuracion-aplicacion.ts
-src/entornos       → URL de la API, `usarDatosSimulados` y cuentas de prueba (desarrollo / producción)
+src/entornos       → URL de la API (desarrollo / producción)
 ```
 
 ## Comunicación con la API
@@ -71,7 +67,7 @@ src/entornos       → URL de la API, `usarDatosSimulados` y cuentas de prueba (
 - **Lo calcula siempre el servidor**: precio de cada línea (RN-03), descuento (RN-06/07), IVA (RN-05) y turno
   (RN-09). El carrito enseña una previsión y, al confirmar, se muestra el pedido que devuelve `POST /pedidos`.
   Los cupones se validan con `POST /cupones/validar`, no en el navegador.
-- **Pantalla destacada**: la cola de pedidos del barista se recarga sola cada 15 s; *Mis pedidos*
+- **Pantalla destacada**: la cola de pedidos del barista se recarga sola cada 15 s; *Historial de pedidos*
   consulta el estado del turno cada 30 s mientras haya un pedido en curso.
 
 ### Endpoints que usa cada servicio
@@ -85,28 +81,15 @@ src/entornos       → URL de la API, `usarDatosSimulados` y cuentas de prueba (
 | Informes | `GET /informes/ventas-dia` · `GET /informes/productos-top` · `GET /informes/ventas-franja` |
 | Autenticación | `POST /auth/login` · `POST /auth/registro` |
 
-## Datos simulados
-
-Con `usarDatosSimulados: true` el interceptor `simulacion/interceptor-simulado.ts` contesta las peticiones
-sin salir del navegador. Las peticiones siguen pasando por `HttpClient` y por el interceptor de sesión, y las
-respuestas tienen **las mismas rutas, el mismo JSON y los mismos códigos de error** que la API real
-(incluidos 401/403 por rol y las reglas RN-01…RN-10). Los datos son los del script SQL de la base de datos.
-
-> El estado simulado vive en memoria: al recargar la página se vuelve a los datos iniciales
-> (la sesión y el carrito sí se guardan en `localStorage`).
-
 ## Conectar la API real
 
 1. Arranca el backend (`http://localhost:8081/api/v1`; la URL está en `src/entornos/entorno.desarrollo.ts`).
-2. Pon `usarDatosSimulados: false` en ese mismo fichero. **No hay que tocar nada más.**
-3. (Opcional) Borra la carpeta `src/app/simulacion/` y la línea que importa `interceptorSimulado` en
-   `configuracion-aplicacion.ts` (está marcada con un comentario).
 
 En la pestaña **Red** del navegador verás entonces las peticiones reales a `localhost:8081`.
 
 ### Endpoints pendientes en el backend
 
-La app ya los usa (y el servidor simulado los implementa), pero hay que añadirlos a la API de Spring Boot
+La app ya los usa, pero hay que añadirlos a la API de Spring Boot
 para que todo funcione contra la API real. Cada uno está documentado en `models/api.ts`.
 
 | Endpoint / cambio | Rol | Para qué |
@@ -122,7 +105,7 @@ para que todo funcione contra la API real. Cada uno está documentado en `models
 | `CuponRequestDto.activo` (opcional) | ADMIN | Desactivar un cupón al editarlo |
 | `GET /informes/ventas-franja?fecha=` → `[{hora, total}]` | ADMIN | Gráfico de ventas por hora |
 | `VentasPorDia.descuentos` | ADMIN | Indicador de descuentos del día |
-| `PATCH /pedidos/{id}/estado`: un CLIENTE puede cancelar **su** pedido PENDIENTE | CLIENTE | Cancelar desde «Mis pedidos» |
+| `PATCH /pedidos/{id}/estado`: un CLIENTE puede cancelar **su** pedido PENDIENTE | CLIENTE | Cancelar desde «Historial de pedidos» |
 | `POST /pedidos` y `GET /pedidos` como CLIENTE: el cliente sale del token | CLIENTE | Que nadie pida o vea pedidos de otro |
 
 ### Qué funciona contra la API real hoy

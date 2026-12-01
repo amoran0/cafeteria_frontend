@@ -80,9 +80,9 @@
     }
 
     @if (servicioCarrito.puedeContinuar()) {
-      <a class="boton boton--primario" routerLink="/pedido/confirmar"><app-icono nombre="flecha-derecha" /> Continuar</a>
+      <a class="boton boton--primario" routerLink="/pedido/confirmar">Continuar <app-icono nombre="flecha-derecha" /></a>
     } @else {
-      <button type="button" class="boton" disabled><app-icono nombre="flecha-derecha" /> Continuar</button>
+      <button type="button" class="boton" disabled>Continuar <app-icono nombre="flecha-derecha" /></button>
     }
   </aside>
 </div>

@@ -22,13 +22,13 @@ const SEGUNDOS_SEGUIMIENTO_TURNO = 30;
 const PEDIDOS_POR_PAGINA = 5;
 
 @Component({
-  selector: 'app-pagina-mis-pedidos',
+  selector: 'app-pagina-historial-pedidos',
   imports: [CabeceraPagina, Aviso, Icono, EtiquetaEstado, Paginador, PipeEuro, RouterLink],
-  templateUrl: './mis-pedidos.html',
-  styleUrl: './mis-pedidos.css',
+  templateUrl: './historial-pedidos.html',
+  styleUrl: './historial-pedidos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PaginaMisPedidos {
+export class PaginaHistorialPedidos {
   protected readonly servicioPedidos = inject(ServicioPedidos);
   protected readonly flujoEstados = FLUJO_PEDIDO;
   protected readonly etiquetaPorEstado = ETIQUETA_ESTADO;

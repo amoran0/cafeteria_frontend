@@ -72,10 +72,10 @@ export const rutas: Routes = [
               ),
           },
           {
-            path: 'mis-pedidos',
-            title: titulo('Mis pedidos'),
+            path: 'historial-pedidos',
+            title: titulo('Historial de pedidos'),
             loadComponent: () =>
-              import('./pages/mis-pedidos/mis-pedidos').then((modulo) => modulo.PaginaMisPedidos),
+              import('./pages/historial-pedidos/historial-pedidos').then((modulo) => modulo.PaginaHistorialPedidos),
           },
           { path: 'perfil', title: titulo('Mi perfil'), ...informacionSeccion('perfil') },
         ],

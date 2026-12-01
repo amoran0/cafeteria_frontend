@@ -21,8 +21,6 @@ export class ErrorApi extends Error {
 
 /**
  * Punto único de acceso a la API REST: todas las peticiones salen de aquí con `HttpClient`.
- * Con `entorno.usarDatosSimulados` las contesta el interceptor de `src/app/simulacion`,
- * así que este servicio funciona igual con la API real y con la simulada.
  */
 @Injectable({ providedIn: 'root' })
 export class ServicioApi {

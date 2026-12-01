@@ -8,8 +8,8 @@ export interface ResultadoOperacion {
   texto: string;
 }
 
-const ICONO_POR_TONO: Record<TonoAviso, NombreIcono> = {
-  exito: 'circulo-confirmacion',
+// Los avisos de éxito van sin icono.
+const ICONO_POR_TONO: Partial<Record<TonoAviso, NombreIcono>> = {
   informacion: 'informacion',
   peligro: 'circulo-alerta',
   advertencia: 'circulo-alerta',
@@ -22,7 +22,9 @@ const ICONO_POR_TONO: Record<TonoAviso, NombreIcono> = {
   host: { '[attr.role]': "tono() === 'peligro' ? 'alert' : 'status'" },
   template: `
     <div class="aviso" [class]="'aviso aviso--' + tono()">
-      <app-icono [nombre]="iconoDelTono()" [tamano]="16" class="aviso__icono" />
+      @if (iconoDelTono(); as icono) {
+        <app-icono [nombre]="icono" [tamano]="16" class="aviso__icono" />
+      }
       <div class="aviso__cuerpo">
         @if (titulo()) {
           <strong class="aviso__titulo">{{ titulo() }}</strong>

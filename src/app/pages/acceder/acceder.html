@@ -31,22 +31,4 @@
     </button>
     <p class="t-pequeno atenuado">¿No tienes cuenta? <a routerLink="/registro">Crea una</a></p>
   </form>
-
-  <!-- ACCESOS DE DEMOSTRACIÓN (datos simulados): borrar este bloque @if cuando ya no hagan falta. -->
-  @if (usuariosDemostracion.length) {
-    <aside class="tarjeta tarjeta--amplia pila">
-      <h2 class="t-titulo-3">Accesos de demostración</h2>
-      <p class="t-pequeno atenuado">Cuentas de prueba del script de la base de datos.</p>
-      @for (usuarioDemo of usuariosDemostracion; track usuarioDemo.email) {
-        <button type="button" class="demo" (click)="entrarComo(usuarioDemo.email, usuarioDemo.contrasena)">
-          <span class="insignia insignia--acento">{{ etiquetaPorRol[usuarioDemo.rol] }}</span>
-          <span class="expandir">
-            <strong>{{ usuarioDemo.nombre }}</strong>
-            <span class="t-pequeno atenuado">{{ usuarioDemo.email }}</span>
-          </span>
-          <app-icono nombre="flecha-derecha" />
-        </button>
-      }
-    </aside>
-  }
 </div>
