@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, interval } from 'rxjs';
 import { Aviso } from '../../components/aviso/aviso';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
@@ -8,6 +9,9 @@ import { ServicioInformes } from '../../services/servicio-informes';
 import { porcentaje } from '../../utils/calculos';
 import { PipeEuro } from '../../utils/pipe-euro';
 import { formatearEuros, formatearFecha, fechaHoyIso } from '../../utils/formato';
+
+/** Cada cuántos segundos se vuelven a pedir los informes a la API. */
+const SEGUNDOS_ENTRE_ACTUALIZACIONES_INFORMES = 30;
 
 @Component({
   selector: 'app-pagina-informes',
@@ -48,11 +52,19 @@ export class PaginaInformes {
   constructor() {
     this.aplicarDia(this.diaSeleccionado());
     this.aplicarRango(this.rangoDesde(), this.rangoHasta());
+
+    // Refresco periódico con los filtros actuales; en segundo plano para no mostrar "Cargando…".
+    interval(SEGUNDOS_ENTRE_ACTUALIZACIONES_INFORMES * 1000)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.aplicarDia(this.diaSeleccionado(), true);
+        this.aplicarRango(this.rangoDesde(), this.rangoHasta());
+      });
   }
 
-  protected aplicarDia(fecha: string): void {
+  protected aplicarDia(fecha: string, enSegundoPlano = false): void {
     this.diaSeleccionado.set(fecha);
-    this.cargando.set(true);
+    if (!enSegundoPlano) this.cargando.set(true);
     this.error.set(null);
     forkJoin({
       metricas: this.servicioInformes.metricas(fecha),

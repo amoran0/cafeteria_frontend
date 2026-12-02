@@ -9,16 +9,12 @@ import { redondear } from '../utils/calculos';
 
 const LIMITE_RANKING = 10;
 
-/** Los informes solo cuentan pedidos en estado ENTREGADO (RN-10). Las fechas viajan en la URL. */
 @Injectable({ providedIn: 'root' })
 export class ServicioInformes {
   private readonly api = inject(ServicioApi);
   private readonly servicioProductos = inject(ServicioProductos);
 
-  /**
-   * Métricas del día: `GET /informes/ventas-dia` del día pedido y del anterior en paralelo,
-   * para calcular la variación. El ticket medio se deriva de total / nº de pedidos.
-   */
+  /** Pide también el día anterior para calcular la variación. */
   metricas(fecha: string): Observable<MetricasDia> {
     const dia = new Date(fecha + 'T12:00');
     const ayer = fechaHoyIso(new Date(dia.getTime() - 86400000));
@@ -45,7 +41,7 @@ export class ServicioInformes {
   }
 
   ventasPorFranja(fecha: string): Observable<VentaFranja[]> {
-    // La API todavía no tiene /informes/ventas-franja: si falla, el gráfico sale vacío y el resto del informe carga
+    // /informes/ventas-franja no existe en el backend: el gráfico sale vacío
     return this.api.obtener<VentaFranjaApi[]>('/informes/ventas-franja', { fecha }).pipe(
       catchError(() => of([] as VentaFranjaApi[])),
       map((franjas) =>

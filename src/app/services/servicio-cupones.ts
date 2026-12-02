@@ -26,7 +26,6 @@ export class ServicioCupones {
   );
 
   constructor() {
-    // El listado completo (`GET /cupones`) solo lo puede pedir el admin.
     effect(() => {
       if (this.autenticacion.rol() === 'admin') untracked(() => this.cargar());
       else untracked(() => this.cuponesCargados.set([]));
@@ -48,11 +47,7 @@ export class ServicioCupones {
     return this.cuponesCargados().find((cupon) => cupon.codigo === codigoNormalizado);
   }
 
-  /**
-   * Valida un código para un subtotal (`POST /cupones/validar`). La comprobación la hace el
-   * servidor (RN-06): existencia, activo, vigencia, usos, importe mínimo y email si es personal.
-   * Si no es válido, el observable emite el error con el motivo (`detail` del 404 / 422).
-   */
+  /** RN-06 lo comprueba el servidor; si no es válido, el error lleva el motivo. */
   validar(codigo: string, subtotal: number, email?: string | null): Observable<ValidacionCuponApi> {
     const cuerpo: ValidacionCuponPeticionApi = {
       codigo: codigo.trim().toUpperCase(),
@@ -89,10 +84,6 @@ export class ServicioCupones {
     );
   }
 
-  /**
-   * `DELETE /cupones/{id}`. La API solo lo permite si nunca se ha canjeado (409 en otro caso):
-   * los cupones usados se desactivan para conservar el historial de pedidos.
-   */
   eliminar(id: string): Observable<void> {
     return this.api
       .eliminar(`/cupones/${id}`)

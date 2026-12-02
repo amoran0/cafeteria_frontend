@@ -11,7 +11,6 @@ import {
   ProductoPeticionApi,
   RolApi,
   SesionApi,
-  UsuarioApi,
 } from '../models/api';
 import { Cupon } from '../models/cupon';
 import { PaginaResultados } from '../models/pagina';
@@ -20,11 +19,6 @@ import { Categoria, EstadoProducto, Producto } from '../models/producto';
 import { Sesion, Usuario } from '../models/usuario';
 import { formatearEuros } from './formato';
 import { grupoDeCategoria, imagenesDeProducto } from './presentacion';
-
-/**
- * Traducción entre el JSON de la API (`models/api.ts`) y los modelos de pantalla.
- * Es el ÚNICO sitio que conoce los dos formatos: si la API cambia un nombre, se toca aquí.
- */
 
 export function mapearPagina<A, B>(pagina: PaginaApi<A>, mapear: (dto: A) => B): PaginaResultados<B> {
   return {
@@ -205,18 +199,7 @@ const ROL_DE_API: Record<RolApi, Usuario['rol']> = {
   CLIENTE: 'cliente',
 };
 
-export function mapearUsuario(dto: UsuarioApi): Usuario {
-  return {
-    id: dto.id,
-    clienteId: dto.clienteId,
-    nombre: dto.nombre,
-    email: dto.email,
-    rol: ROL_DE_API[dto.rol],
-    dniSocio: dto.dni ?? undefined,
-  };
-}
-
-/** Lee el payload del JWT (base64url) para sacar el usuario, ya que la API solo devuelve el token. */
+/** Payload del JWT (base64url). */
 function leerClaims(token: string): { sub: string; nombre?: string; rol: RolApi } {
   const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
   const bytes = Uint8Array.from(atob(payload), (letra) => letra.charCodeAt(0));

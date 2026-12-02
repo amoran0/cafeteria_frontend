@@ -9,6 +9,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { Aviso } from '../../components/aviso/aviso';
 import { Icono } from '../../components/icono/icono';
+import { CampoContrasena } from '../../components/campo-contrasena/campo-contrasena';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
 import { INICIO_POR_ROL, ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { esContrasenaSegura, esDniValido } from '../../utils/validaciones';
@@ -22,7 +23,7 @@ function contrasenasIguales(grupoFormulario: AbstractControl): ValidationErrors 
 
 @Component({
   selector: 'app-pagina-registro',
-  imports: [ReactiveFormsModule, CabeceraPagina, Aviso, Icono, RouterLink],
+  imports: [ReactiveFormsModule, CabeceraPagina, Aviso, Icono, CampoContrasena, RouterLink],
   templateUrl: './registro.html',
   styleUrl: './registro.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2,11 +2,7 @@ import { LineaPedido, MAX_UNIDADES_LINEA } from './pedido';
 import { Producto } from './producto';
 import { redondear } from '../utils/calculos';
 
-/**
- * Línea del carrito con comportamiento propio.
- * El precio unitario queda fijado al añadir el producto; el producto se mantiene
- * actualizado para saber en todo momento si se puede cobrar.
- */
+/** El precio queda fijado al añadir; el producto se mantiene actualizado para saber si se puede cobrar. */
 export class LineaCarrito implements LineaPedido {
   readonly cantidad: number;
 
@@ -40,11 +36,7 @@ export class LineaCarrito implements LineaPedido {
     return this.opciones.length ? this.opciones.join(' · ') : 'Sin cambios';
   }
 
-  /**
-   * Línea tal como la espera `POST /pedidos`: solo producto y cantidad.
-   * El precio lo fija el servidor con el vigente (RN-03) y agrupa las líneas del mismo producto (RN-04).
-   * Las opciones (tipo de leche…) son orientativas para el barista y no se envían a la API.
-   */
+  /** Las opciones (tipo de leche…) no se envían: la API no las admite. */
   aLineaDePedido(): { productoId: string; cantidad: number } {
     return { productoId: this.producto.id, cantidad: this.cantidad };
   }

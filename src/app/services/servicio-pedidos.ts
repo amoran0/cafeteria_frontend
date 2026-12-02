@@ -23,7 +23,7 @@ export class ServicioPedidos {
   readonly cargando = signal(true);
   readonly error = signal<string | null>(null);
 
-  // Con rol CLIENTE la API ya devuelve solo sus pedidos (el cliente sale del token)
+  // Con rol CLIENTE la API ya devuelve solo sus pedidos
   readonly misPedidos = computed(() =>
     (this.autenticacion.rol() === 'cliente' ? this.todosLosPedidos() : [])
       .slice()
@@ -33,7 +33,6 @@ export class ServicioPedidos {
     () => this.misPedidos().find((pedido) => ESTADOS_EN_CURSO.includes(pedido.estado)) ?? null,
   );
 
-  /** Pedidos creados hoy (en cualquier estado); sirven para calcular el turno (RN-09). */
   readonly pedidosDeHoy = computed(() =>
     this.todosLosPedidos().filter((pedido) => pedido.fecha.startsWith(fechaHoyIso())),
   );
@@ -58,17 +57,12 @@ export class ServicioPedidos {
   }));
 
   constructor() {
-    // Se recargan los pedidos al iniciar o cerrar sesión (cada rol ve pedidos distintos).
     effect(() => {
       this.autenticacion.usuario();
       untracked(() => this.cargar());
     });
   }
 
-  /**
-   * `GET /pedidos` (paginado). Un cliente pide solo los suyos (`clienteId`); la API
-   * además lo impone con el token. Barista y admin reciben todos.
-   */
   cargar(): void {
     const usuario = this.autenticacion.usuario();
     if (!usuario) {
@@ -113,7 +107,7 @@ export class ServicioPedidos {
     return posicion >= 0 && posicion < FLUJO_PEDIDO.length - 1 ? FLUJO_PEDIDO[posicion + 1] : null;
   }
 
-  /** `PATCH /pedidos/{id}/estado`. La API valida las transiciones (RN-08) y responde 422 si no es válida. */
+  /** RN-08: la API rechaza las transiciones no válidas con un 422. */
   cambiarEstado(id: string, estado: EstadoPedido): Observable<Pedido> {
     return this.api
       .modificar<PedidoApi>(`/pedidos/${id}/estado`, { estado: estadoPedidoAApi(estado) })
@@ -133,16 +127,11 @@ export class ServicioPedidos {
     return estadoSiguiente ? this.cambiarEstado(id, estadoSiguiente) : null;
   }
 
-  /** Solo se pueden cancelar los pedidos que aún no se han empezado a preparar. */
   cancelar(id: string): Observable<Pedido> {
     return this.cambiarEstado(id, 'cancelado');
   }
 
-  /**
-   * `POST /pedidos` con las líneas del carrito, el cupón y el DNI de socio.
-   * El servidor calcula precios, descuento (RN-07), IVA (RN-05) y turno (RN-09):
-   * el pedido que se guarda y se muestra es el que devuelve la API.
-   */
+  /** Precios, descuento, IVA y turno los calcula el servidor. */
   confirmar(): Observable<Pedido> {
     if (this.autenticacion.rol() !== 'cliente')
       return throwError(() => new Error('Inicia sesión como cliente para hacer un pedido.'));

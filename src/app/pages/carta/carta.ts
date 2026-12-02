@@ -104,9 +104,6 @@ export class PaginaCarta {
       });
     });
 
-    // Cada cambio de filtros o de página lanza una petición nueva. `debounceTime` evita una petición
-    // por cada tecla del buscador y `switchMap` descarta la respuesta anterior si llega tarde.
-    // También se repite cuando cambia la carta cargada (p. ej. un producto pasa a agotado).
     toObservable(
       computed(() => ({
         filtros: this.filtros(),

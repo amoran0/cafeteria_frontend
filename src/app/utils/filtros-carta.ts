@@ -15,11 +15,7 @@ export interface CatalogoFiltros {
   idAlergenoPorNombre: Map<string, string>;
 }
 
-/**
- * Traduce los filtros y la página a los parámetros de `GET /productos` de la API:
- * `nombre`, `categoriaId` (repetido), `disponible`, `precioMaximo`, `sinAlergenoId` (repetido),
- * `page` (empieza en 0), `size` y `sort`. Si la API cambia un nombre, solo se toca aquí.
- */
+/** Filtros de la carta → parámetros de `GET /productos`. */
 export function parametrosDeFiltrosCarta(
   filtros: FiltrosCarta,
   pagina: number,

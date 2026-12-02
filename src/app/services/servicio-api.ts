@@ -19,9 +19,6 @@ export class ErrorApi extends Error {
   }
 }
 
-/**
- * Punto único de acceso a la API REST: todas las peticiones salen de aquí con `HttpClient`.
- */
 @Injectable({ providedIn: 'root' })
 export class ServicioApi {
   private readonly clienteHttp = inject(HttpClient);
@@ -61,7 +58,7 @@ export class ServicioApi {
   }
 }
 
-/** Convierte un objeto en `HttpParams`, omitiendo los valores vacíos. Los arrays se envían repetidos. */
+/** Omite los valores vacíos; los arrays se envían como parámetro repetido. */
 export function crearParametrosHttp(parametros: ParametrosConsulta = {}): HttpParams {
   return Object.entries(parametros).reduce((parametrosHttp, [clave, valor]) => {
     if (valor === null || valor === undefined || valor === '') return parametrosHttp;
@@ -75,11 +72,7 @@ export function crearParametrosHttp(parametros: ParametrosConsulta = {}): HttpPa
   }, new HttpParams());
 }
 
-/**
- * Traduce un error HTTP a `ErrorApi`. La API envía siempre un `ProblemDetail`:
- * `detail` es el mensaje para el usuario (p. ej. el de una regla de negocio en un 422)
- * y `errores` los mensajes por campo de un 400 de validación.
- */
+/** `ProblemDetail` → `ErrorApi`: en un 400 se usan los mensajes por campo, si no `detail`. */
 export function traducirError(errorHttp: unknown): ErrorApi {
   if (!(errorHttp instanceof HttpErrorResponse))
     return new ErrorApi('Ha ocurrido un error inesperado.', 0);

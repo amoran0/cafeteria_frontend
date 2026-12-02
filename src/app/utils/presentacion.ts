@@ -1,9 +1,6 @@
 import { GrupoCarta } from '../models/producto';
 
-/**
- * Datos SOLO de presentación que la API no envía (no son datos simulados: se usan
- * también con el backend real). Se asignan por id para no depender de los nombres.
- */
+// Datos de presentación que la API no envía, asignados por id.
 
 const GRUPO_POR_CATEGORIA: Record<string, GrupoCarta> = {
   'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a01': 'bebida', // Cafés Clásicos
@@ -16,6 +13,9 @@ const GRUPO_POR_CATEGORIA: Record<string, GrupoCarta> = {
   'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a08': 'comida', // Combos Desayuno
   'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a09': 'bebida', // Bebidas Vegetales / Extras
   'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a10': 'bebida', // Especiales de Temporada
+  'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11': 'comida', // Bocadillos y Sándwiches
+  'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a12': 'comida', // Sin Gluten
+  'e0eebc99-9c0b-4ef8-bb6d-6bb9bd380a13': 'bebida', // Chocolates y Cacao
 };
 
 /** Las categorías nuevas que cree el admin van al grupo «Comida» hasta que se asignen aquí. */

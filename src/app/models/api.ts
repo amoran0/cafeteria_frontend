@@ -1,16 +1,5 @@
-/**
- * Contrato con la API REST de DWES (Spring Boot · /api/v1).
- *
- * Estas interfaces son una copia EXACTA del JSON que envía y recibe el backend:
- * mismos nombres de campo, mismos valores de los enum (en MAYÚSCULAS) y mismos formatos
- * (UUID como string, fechas `yyyy-MM-dd`, fecha-hora `yyyy-MM-ddTHH:mm:ss`).
- * Los servicios convierten estos DTO en los modelos de pantalla con `utils/mapeadores.ts`.
- *
- * Los marcados con «NUEVO» todavía no existen en el backend y hay que añadirlos
- * (ver README · «Endpoints pendientes en el backend»).
- */
+/** JSON de la API (/api/v1) tal como lo envía y recibe el backend. */
 
-/** `Page<T>` de Spring Data serializada con `PageSerializationMode.VIA_DTO`. */
 export interface PaginaApi<T> {
   content: T[];
   page: { size: number; number: number; totalElements: number; totalPages: number };
@@ -130,7 +119,7 @@ export interface CuponApi {
   fechaFin: string | null;
   activo: boolean;
   email: string | null;
-  /** NUEVO: pedidos no cancelados que usan el cupón (solo en `GET /cupones`). */
+  /** No existe en el backend. */
   usos?: number;
 }
 
@@ -180,17 +169,7 @@ export interface VentaFranjaApi {
 
 export type RolApi = 'ADMIN' | 'BARISTA' | 'CLIENTE';
 
-export interface UsuarioApi {
-  id: string;
-  /** Id del Cliente asociado (solo rol CLIENTE). Es el que se usa en los pedidos. */
-  clienteId: string | null;
-  nombre: string;
-  email: string;
-  rol: RolApi;
-  dni: string | null;
-}
-
-/** `LoginResponse` de la API: solo el token. El usuario se saca de sus claims (`sub`, `nombre`, `rol`). */
+/** El usuario se saca de los claims del token (`sub`, `nombre`, `rol`). */
 export interface SesionApi {
   token: string;
 }
@@ -200,7 +179,6 @@ export interface LoginPeticionApi {
   password: string;
 }
 
-/** `UsuarioDTO` de la API. */
 export interface RegistroPeticionApi {
   email: string;
   password: string;

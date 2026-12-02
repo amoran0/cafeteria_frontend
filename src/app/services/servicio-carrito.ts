@@ -31,11 +31,7 @@ interface CuponValidado {
   descuento: number;
 }
 
-/**
- * Carrito del cliente y descuentos del paso de confirmación.
- * Los importes que se ven aquí son una PREVISIÓN: el total definitivo lo calcula
- * la API al crear el pedido (RN-03, RN-05, RN-07) y es el que se guarda.
- */
+/** Los importes son una previsión: el total definitivo lo calcula la API al crear el pedido. */
 @Injectable({ providedIn: 'root' })
 export class ServicioCarrito {
   private readonly servicioProductos = inject(ServicioProductos);
@@ -46,7 +42,6 @@ export class ServicioCarrito {
     leerJson<LineaGuardada[]>(CLAVE_CARRITO_GUARDADO) ?? [],
   );
 
-  /** Líneas con el producto actualizado (para detectar agotados en tiempo real). */
   readonly lineas = computed<LineaCarrito[]>(() =>
     this.lineasGuardadas().flatMap((lineaGuardada) => {
       const producto = this.servicioProductos.porId(lineaGuardada.productoId);
@@ -81,7 +76,7 @@ export class ServicioCarrito {
     return dni ? new DescuentoSocioFitZone(dni) : null;
   });
 
-  /** Se aplica solo la mayor de las ventajas: ambos objetos se comparan con el mismo método polimórfico. */
+  /** RN-07: solo se aplica la mayor de las dos ventajas. */
   readonly descuento = computed(() =>
     elegirMejorDescuento(this.subtotal(), [this.descuentoDeCupon(), this.descuentoDeSocio()]),
   );
@@ -90,7 +85,7 @@ export class ServicioCarrito {
 
   constructor() {
     effect(() => guardarJson(CLAVE_CARRITO_GUARDADO, this.lineasGuardadas()));
-    // Si cambia el subtotal con un cupón aplicado, se vuelve a validar (p. ej. por el importe mínimo).
+    // Si cambia el subtotal con un cupón aplicado, se revalida (importe mínimo).
     effect(() => {
       const subtotal = this.subtotal();
       untracked(() => {

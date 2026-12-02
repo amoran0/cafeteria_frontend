@@ -22,8 +22,10 @@
 
   <label class="campo">
     <span class="t-etiqueta">Contraseña</span>
-    <input class="entrada" type="password" formControlName="contrasena" autocomplete="new-password"
-      [class.es-invalido]="campoInvalido('contrasena')" [attr.aria-invalid]="!!(campoInvalido('contrasena'))" />
+    <app-campo-contrasena>
+      <input class="entrada" type="password" formControlName="contrasena" autocomplete="new-password"
+        [class.es-invalido]="campoInvalido('contrasena')" [attr.aria-invalid]="!!(campoInvalido('contrasena'))" />
+    </app-campo-contrasena>
     @if (campoInvalido('contrasena')) {
       <span class="error-campo">Mínimo 8 caracteres, con al menos una letra y un número.</span>
     }
@@ -31,8 +33,10 @@
 
   <label class="campo">
     <span class="t-etiqueta">Repite la contraseña</span>
-    <input class="entrada" type="password" formControlName="repetirContrasena" autocomplete="new-password"
-      [class.es-invalido]="formulario.controls.repetirContrasena.touched && (formulario.controls.repetirContrasena.invalid || formulario.hasError('contrasenasDistintas'))" [attr.aria-invalid]="!!(formulario.controls.repetirContrasena.touched && (formulario.controls.repetirContrasena.invalid || formulario.hasError('contrasenasDistintas')))" />
+    <app-campo-contrasena>
+      <input class="entrada" type="password" formControlName="repetirContrasena" autocomplete="new-password"
+        [class.es-invalido]="formulario.controls.repetirContrasena.touched && (formulario.controls.repetirContrasena.invalid || formulario.hasError('contrasenasDistintas'))" [attr.aria-invalid]="!!(formulario.controls.repetirContrasena.touched && (formulario.controls.repetirContrasena.invalid || formulario.hasError('contrasenasDistintas')))" />
+    </app-campo-contrasena>
     @if (formulario.controls.repetirContrasena.touched && formulario.hasError('contrasenasDistintas')) {
       <span class="error-campo">Las contraseñas no coinciden.</span>
     }

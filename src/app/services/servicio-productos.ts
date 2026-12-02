@@ -49,15 +49,12 @@ export class ServicioProductos {
     this.cargar();
   }
 
-  /**
-   * Carga categorías, alérgenos y productos en paralelo; la vista se actualiza cuando llegan los tres.
-   * `incluirInactivos=true` devuelve también los retirados (solo con rol ADMIN; al resto la API se los omite).
-   */
+  /** El backend ignora `incluirInactivos`: los retirados nunca llegan. */
   cargar(): void {
     this.cargando.set(true);
     forkJoin({
       categorias: this.api.obtener<CategoriaListadoApi[]>('/categorias'),
-      // La API todavía no tiene /alergenos: si falla, la carta carga sin filtro de alérgenos
+      // /alergenos no existe en el backend: la carta carga sin filtro de alérgenos
       alergenos: this.api.obtener<AlergenoApi[]>('/alergenos').pipe(catchError(() => of([]))),
       productos: this.api.obtener<PaginaApi<ProductoCartaApi>>('/productos', {
         incluirInactivos: true,
@@ -93,8 +90,7 @@ export class ServicioProductos {
         .obtener<PaginaApi<ProductoCartaApi>>('/productos', parametros)
         .pipe(map((paginaApi) => mapearPagina(paginaApi, mapearProductoCarta)));
     }
-    // La API solo admite un `categoriaId`: con Bebidas o Comida se pide la carta
-    // completa (con el resto de filtros) y aquí se filtra por grupo y se pagina.
+    // La API solo admite un `categoriaId`: se pide la carta entera y se filtra y pagina aquí.
     const parametrosSinCategoria = { ...parametros, categoriaId: undefined, page: 0, size: TAMANO_CATALOGO_COMPLETO };
     return this.api.obtener<PaginaApi<ProductoCartaApi>>('/productos', parametrosSinCategoria).pipe(
       map((paginaApi) => {
@@ -124,13 +120,7 @@ export class ServicioProductos {
     return this.categoria(id)?.nombre ?? '—';
   }
 
-  /**
-   * Cambia el estado de uno o varios productos. Cada estado usa su endpoint:
-   * - disponible ⇄ agotado → `PATCH /productos/{id}/disponibilidad`
-   * - retirado → `DELETE /productos/{id}` (baja lógica, RN-01)
-   * - retirado → disponible (reactivar) → `PUT /productos/{id}` con `activa: true`
-   * Las peticiones de varios productos se lanzan en paralelo con `forkJoin`.
-   */
+  /** agotado ⇄ disponible: PATCH disponibilidad · retirar: DELETE · reactivar: PUT con `activa: true`. */
   cambiarEstado(ids: string[], estado: EstadoProducto): Observable<Producto[]> {
     const productos = ids
       .map((id) => this.porId(id))
@@ -203,10 +193,7 @@ export class ServicioProductos {
       );
   }
 
-  /**
-   * Agota o repone una categoría entera (`PATCH /categorias/{id}/disponibilidad`, RF-03).
-   * La API cambia también todos sus productos, así que después se recarga el catálogo.
-   */
+  /** RF-03: la API cambia también sus productos, por eso se recarga el catálogo. */
   cambiarDisponibilidadCategoria(id: string, disponible: boolean): Observable<Categoria> {
     return this.api
       .modificar<CategoriaApi>(`/categorias/${id}/disponibilidad`, { disponible })
@@ -218,7 +205,6 @@ export class ServicioProductos {
       );
   }
 
-  /** Baja lógica: conserva el producto en informes e historial. */
   retirar(id: string): Observable<Producto[]> {
     return this.cambiarEstado([id], 'retirado');
   }

@@ -1,14 +1,6 @@
 import { DescuentoAplicado, TipoDescuento } from './pedido';
 import { redondear } from '../utils/calculos';
 
-/**
- * Clase base de todos los descuentos del carrito.
- *
- * Herencia y polimorfismo: cada subclase decide cómo se calcula su importe
- * (`calcularImporte`) y cómo se describe (`describir`). El resto de la aplicación
- * trabaja siempre con `Descuento` sin saber de qué tipo concreto es: el carrito
- * compara descuentos de cupón y de socio llamando al mismo método `aplicar()`.
- */
 export abstract class Descuento {
   protected constructor(
     readonly tipo: TipoDescuento,
@@ -19,7 +11,7 @@ export abstract class Descuento {
 
   abstract describir(): string;
 
-  /** Importe final: redondeado a céntimos y nunca mayor que el subtotal ni negativo. */
+  /** Redondeado a céntimos, entre 0 y el subtotal. */
   importePara(subtotal: number): number {
     return Math.min(Math.max(0, redondear(this.calcularImporte(subtotal))), subtotal);
   }
