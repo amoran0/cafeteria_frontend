@@ -19,3 +19,14 @@ export function esCodigoCuponValido(codigo: string): boolean {
 }
 
 // La validación de cupones (RN-06) la hace el servidor: ver `ServicioCupones.validar`.
+
+export const TIPOS_IMAGEN_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
+export const MAX_MEGAS_IMAGEN = 2;
+
+/** Comprueba la imagen antes de subirla a Cloudinary; devuelve el motivo si no vale o `null` si es correcta. */
+export function errorDeImagen(archivo: File): string | null {
+  if (!TIPOS_IMAGEN_PERMITIDOS.includes(archivo.type)) return 'La imagen tiene que ser JPG, PNG o WebP.';
+  if (archivo.size > MAX_MEGAS_IMAGEN * 1024 * 1024)
+    return `La imagen no puede pasar de ${MAX_MEGAS_IMAGEN} MB.`;
+  return null;
+}

@@ -2,9 +2,14 @@
 
 Web de pedidos de la cafetería, implementada en **Angular 22** a partir del mockup de Figma.
 Componentes standalone, señales (`signal`, `computed`), sin Zone.js y rutas con carga diferida.
-Consume la API REST de Spring Boot del proyecto de DWES (`/api/v1`).
+Consume la API REST de Spring Boot del proyecto de DWES (`/api/v1`). Todo funciona contra la API real:
+no hay datos simulados.
 
 ## Arrancar
+
+1. Arranca el backend en `http://localhost:8081` con su base de datos cargada (ver el README del back).
+   La URL está en `src/entornos/entorno.desarrollo.ts`.
+2. Arranca el front:
 
 ```bash
 npm install
@@ -12,20 +17,19 @@ npm start          # http://localhost:4200  (entra por localhost, no por 127.0.0
 npm run build      # compilación de producción en dist/
 ```
 
-Antes hay que arrancar el backend en `http://localhost:8081` (ver «Conectar la API real»).
+En la pestaña **Red** del navegador se ven las peticiones a `localhost:8081` y las subidas a Cloudinary.
 
 ## Roles y cuentas de prueba
 
-Son las cuentas del **script SQL de la base de datos**.
+Son las cuentas del script SQL del back (`db/cafeteria.sql`).
 
-| Rol      | Email                          | Contraseña            | Inicio          | Vistas |
-| -------- | ------------------------------ | --------------------- | --------------- | ------ |
-| Público  | —                              | —                     | `/carta`        | Carta, Detalle del producto, Cómo funciona, Acceder, Crear cuenta |
-| Cliente  | `carlos.gomez@gmail.com`       | `hash_pass_123`       | `/carta`        | Realiza tu pedido, Descuento y confirmación, Historial de pedidos, Perfil |
-| Cliente  | `maria.lopez@yahoo.com`        | `hash_pass_456`       | `/carta`        | (tiene el cupón personal `SOLOMARIA`) |
-| Barista  | `marcos.barista@cafeteria.com` | `hash_pass_barista1`  | `/barista/cola` | Cola de pedidos, Disponibilidad, Turno |
-| Camarero | `lucia.camarera@cafeteria.com` | `hash_pass_camarero2` | `/barista/cola` | Las mismas que el barista |
-| Admin    | `gerencia@cafeteria.com`       | `admin123`            | `/admin/carta`  | Resumen, Gestión de carta, Editar producto, Cupones, Solicitudes CineTown, Informes |
+| Rol     | Email                          | Contraseña   | Inicio          | Vistas |
+| ------- | ------------------------------ | ------------ | --------------- | ------ |
+| Público | —                              | —            | `/carta`        | Carta, Detalle del producto, Cómo pedir, Acceder, Crear cuenta |
+| Cliente | `carlos.gomez@gmail.com`       | `cliente123` | `/carta`        | Mi pedido, Descuento y confirmación, Historial de pedidos, Mi perfil (con sus cupones) |
+| Cliente | `maria.lopez@yahoo.com`        | `cliente123` | `/carta`        | Igual; tiene el cupón personal `SOLOMARIA` |
+| Barista | `marcos.barista@cafeteria.com` | `barista123` | `/barista/cola` | Cola de pedidos, Nuevo pedido de barra, Disponibilidad, Turno |
+| Admin   | `gerencia@cafeteria.com`       | `admin123`   | `/admin/carta`  | Resumen, Gestión de carta, Editar producto, Cupones, Solicitudes CineTown, Informes |
 
 La barra lateral cambia de menú según el rol, y los guards impiden entrar en vistas de otro rol
 (la protección real la hace la API: los guards solo ocultan pantallas).
@@ -34,20 +38,20 @@ La barra lateral cambia de menú según el rol, y los guards impiden entrar en v
 
 ```
 src/app
-├── models         → api.ts: contrato EXACTO con la API (DTO: mismos campos y enums que el JSON)
+├── models         → api.ts: contrato con la API (mismos campos y enums que el JSON)
 │                    producto.ts, pedido.ts, cupon.ts, usuario.ts, informe.ts, pagina.ts: modelos de pantalla
 │                    descuento.ts, linea-carrito.ts: clases del dominio
 ├── services       → servicio-api (HttpClient) y uno por recurso: productos, pedidos, carrito, cupones,
-│                    informes, autenticacion
-├── components     → reutilizables: estructura, barra lateral, tarjetas, etiquetas, avisos, paginador…
+│                    informes, autenticación, notificaciones; servicio-imagenes sube a Cloudinary
+├── components     → reutilizables: estructura, barra lateral, tarjetas, etiquetas, avisos, paginador, mis cupones…
 ├── pages          → una carpeta por vista
 ├── guards         → guarda-rol.ts (sesión y rol, vía `data.roles`), guarda-sesion.ts (solo invitados)
 ├── interceptors   → interceptor-sesion.ts (añade `Authorization: Bearer <token>`; cierra sesión con 401)
 ├── utils          → mapeadores.ts (API ⇄ pantalla), filtros-carta.ts (parámetros de GET /productos),
-│                    presentacion.ts (imágenes y grupos de la carta), calculos.ts, validaciones.ts, formato.ts…
+│                    presentacion.ts (grupos de la carta), calculos.ts, validaciones.ts, formato.ts…
 ├── rutas.ts
 └── configuracion-aplicacion.ts
-src/entornos       → URL de la API (desarrollo / producción)
+src/entornos       → URL de la API y datos de Cloudinary (desarrollo / producción)
 ```
 
 ## Comunicación con la API
@@ -59,7 +63,7 @@ src/entornos       → URL de la API (desarrollo / producción)
   Si la API cambia un campo, solo se toca el mapeador.
 - **Parámetros en la URL** (`HttpParams`): filtros y paginación de la carta
   (`GET /productos?nombre=&categoriaId=&categoriaId=&disponible=&precioMaximo=&sinAlergenoId=&page=&size=`),
-  listado de pedidos (`?clienteId=&sort=fecha,desc&size=`) e informes (`?fecha=`, `?desde=&hasta=&limite=`).
+  listado de pedidos (`?estado=&desde=&sort=fecha,desc&page=&size=`) e informes (`?fecha=`, `?desde=&hasta=&limite=`).
   Los arrays se envían repetidos (`?categoriaId=a&categoriaId=b`).
 - **Errores**: la API responde siempre con `ProblemDetail` (`{ status, title, detail, errores? }`).
   `traducirError` muestra `detail` (p. ej. el motivo de una regla de negocio en un 422) o, en un 400 de
@@ -67,54 +71,24 @@ src/entornos       → URL de la API (desarrollo / producción)
 - **Lo calcula siempre el servidor**: precio de cada línea (RN-03), descuento (RN-06/07), IVA (RN-05) y turno
   (RN-09). El carrito enseña una previsión y, al confirmar, se muestra el pedido que devuelve `POST /pedidos`.
   Los cupones se validan con `POST /cupones/validar`, no en el navegador.
-- **Pantalla destacada**: la cola de pedidos del barista se recarga sola cada 15 s; *Historial de pedidos*
-  consulta el estado del turno cada 30 s mientras haya un pedido en curso.
+- **Actualización periódica**: la cola de pedidos del barista (pantalla destacada) se recarga cada 15 s;
+  *Historial de pedidos* consulta el estado del turno cada 30 s mientras haya un pedido en curso, e *Informes*
+  se refresca cada 30 s.
+- **Imágenes**: cada producto trae su `imagenUrl` (alojada en Cloudinary). Al crear o editar un producto,
+  el admin elige una imagen y el navegador la sube directamente a Cloudinary con un *upload preset* unsigned;
+  la URL que devuelve se envía a la API al guardar. El back nunca recibe el archivo ni el API Secret sale del servidor.
 
 ### Endpoints que usa cada servicio
 
 | Servicio | Endpoints |
 | --- | --- |
-| Productos | `GET /productos` · `GET /alergenos` · `POST /productos` · `PUT /productos/{id}` · `PATCH /productos/{id}/disponibilidad` · `DELETE /productos/{id}` · `POST /alergenos` |
-| Categorías | `GET /categorias` · `PATCH /categorias/{id}/disponibilidad` · `POST /categorias` · `DELETE /categorias/{id}` |
-| Pedidos | `POST /pedidos` · `GET /pedidos` · `PATCH /pedidos/{id}/estado` |
-| Cupones | `POST /cupones/validar` · `POST /cupones` · `GET /cupones` · `PUT /cupones/{id}` · `DELETE /cupones/{id}` |
-| Informes | `GET /informes/ventas-dia` · `GET /informes/productos-top` · `GET /informes/ventas-franja` |
+| Productos | `GET /productos` · `GET /productos/{id}` · `GET /productos/retirados` · `POST /productos` · `PUT /productos/{id}` · `PATCH /productos/{id}/disponibilidad` · `DELETE /productos/{id}` |
+| Categorías y alérgenos | `GET /categorias` · `POST /categorias` · `PUT /categorias/{id}` · `PATCH /categorias/{id}/disponibilidad` · `GET /alergenos` · `POST /alergenos` · `PUT /alergenos/{id}` |
+| Pedidos | `POST /pedidos` · `GET /pedidos` · `GET /pedidos/{id}` · `PATCH /pedidos/{id}/estado` |
+| Cupones | `GET /cupones` · `GET /cupones/mios` · `POST /cupones` · `POST /cupones/validar` |
+| Informes | `GET /informes/ventas-dia` · `GET /informes/productos-top` |
 | Autenticación | `POST /auth/login` · `POST /auth/registro` |
-
-## Conectar la API real
-
-1. Arranca el backend (`http://localhost:8081/api/v1`; la URL está en `src/entornos/entorno.desarrollo.ts`).
-
-En la pestaña **Red** del navegador verás entonces las peticiones reales a `localhost:8081`.
-
-### Endpoints pendientes en el backend
-
-La app ya los usa, pero hay que añadirlos a la API de Spring Boot
-para que todo funcione contra la API real. Cada uno está documentado en `models/api.ts`.
-
-| Endpoint / cambio | Rol | Para qué |
-| --- | --- | --- |
-| Spring Security + JWT · `POST /auth/login` `{email, contrasena}` → `{token, usuario}` | Público | Iniciar sesión |
-| `POST /auth/registro` `{nombre, email, dni, contrasena}` → `{token, usuario}` (409 si email/DNI repetidos) | Público | Crear cuenta de cliente |
-| CORS para `http://localhost:4200` | — | Que el navegador permita las llamadas |
-| `GET /alergenos` → `[{id, nombre}]` · `POST /alergenos` `{nombre}` | Público · ADMIN | Filtro de la carta y gestión |
-| `GET /productos`: `categoriaId` y `sinAlergenoId` repetibles (listas) | Público | Filtros Café/Comida/Fríos y varios alérgenos |
-| `GET /productos?incluirInactivos=true` | ADMIN | Ver y reactivar los productos retirados |
-| `POST /categorias` `{nombre}` · `DELETE /categorias/{id}` (409 si tiene productos) | ADMIN | Gestión de categorías |
-| `GET /cupones` (con `usos`) · `PUT /cupones/{id}` · `DELETE /cupones/{id}` (409 si se ha usado) | ADMIN | Gestión de cupones |
-| `CuponRequestDto.activo` (opcional) | ADMIN | Desactivar un cupón al editarlo |
-| `GET /informes/ventas-franja?fecha=` → `[{hora, total}]` | ADMIN | Gráfico de ventas por hora |
-| `VentasPorDia.descuentos` | ADMIN | Indicador de descuentos del día |
-| `PATCH /pedidos/{id}/estado`: un CLIENTE puede cancelar **su** pedido PENDIENTE | CLIENTE | Cancelar desde «Historial de pedidos» |
-| `POST /pedidos` y `GET /pedidos` como CLIENTE: el cliente sale del token | CLIENTE | Que nadie pida o vea pedidos de otro |
-
-### Qué funciona contra la API real hoy
-
-- **Sin CORS, ninguna**: el navegador bloquea todas las llamadas desde `localhost:4200`.
-- **Con CORS y `GET /alergenos`, sin seguridad**: la carta pública (listado, detalle y filtros de texto,
-  precio y disponibilidad) funciona contra la API real. Sin `GET /alergenos` falla la carga inicial del catálogo. Todo lo que exige iniciar sesión (pedidos, cupones,
-  gestión, informes) necesita además `POST /auth/login`, y algunas pantallas los endpoints de la tabla anterior.
-- **Con toda la tabla implementada**: la aplicación completa funciona contra la API real.
+| Imágenes | `POST https://api.cloudinary.com/v1_1/<cloud>/image/upload` (fuera de la API) |
 
 ## Reglas de negocio (las aplica la API; el cliente las anticipa)
 
@@ -135,10 +109,13 @@ para que todo funcione contra la API real. Cada uno está documentado en `models
   redefine `calcularImporte()` / `describir()`; el carrito compara cupón y socio con el mismo método `aplicar()`.
 - `models/linea-carrito.ts`: clase `LineaCarrito` con `total`, `esCobrable` y `aLineaDePedido()`.
 
-## Pendiente
+## Limitaciones conocidas
 
-- **Fotos de producto**: la API no envía imágenes. Se asignan por id en `src/app/utils/presentacion.ts`
-  (ficheros en `public/img/`); los productos sin foto muestran un fondo liso.
-- **Grupos de la carta** (Café · Comida · Fríos): también en `presentacion.ts`, por id de categoría.
-- **Datos del local** (dirección, teléfono, email) en `src/app/utils/negocio.ts`: ahora son de ejemplo.
+- **Grupos de la carta** (Bebidas · Comida): la API no los envía; se asignan por id de categoría en
+  `src/app/utils/presentacion.ts`. Una categoría nueva cae en «Comida» hasta que se añada allí.
+- **Datos del local** (dirección, teléfono, email y horario) en `src/app/utils/negocio.ts`: son de ejemplo.
 - Las opciones de cada línea (tipo de leche…) son orientativas: la API no las guarda.
+- El descuento de socio FitZone del carrito es una previsión: lo concede el servidor solo si la API de FitZone
+  confirma que el DNI es de un socio activo.
+- El DNI que se pide al crear la cuenta no se guarda: la API de registro no lo admite. El descuento de socio
+  se aplica escribiendo el DNI al confirmar el pedido.

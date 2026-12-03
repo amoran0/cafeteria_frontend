@@ -9,7 +9,7 @@
       <input class="entrada" type="email" formControlName="email" autocomplete="email"
         [class.es-invalido]="formulario.controls.email.touched && formulario.controls.email.invalid" [attr.aria-invalid]="!!(formulario.controls.email.touched && formulario.controls.email.invalid)" />
       @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
-        <span class="error-campo">{{ formulario.controls.email.errors?.['servidor'] ?? 'Introduce un email válido.' }}</span>
+        <span class="error-campo">Introduce un email válido.</span>
       }
     </label>
 
@@ -20,7 +20,7 @@
           [class.es-invalido]="formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid" [attr.aria-invalid]="!!(formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid)" />
       </app-campo-contrasena>
       @if (formulario.controls.contrasena.touched && formulario.controls.contrasena.invalid) {
-        <span class="error-campo">{{ formulario.controls.contrasena.errors?.['servidor'] ?? 'Mínimo 6 caracteres.' }}</span>
+        <span class="error-campo">Mínimo 6 caracteres.</span>
       }
     </label>
 

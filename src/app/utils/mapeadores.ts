@@ -18,7 +18,7 @@ import { EstadoPedido, Pedido } from '../models/pedido';
 import { Categoria, EstadoProducto, Producto } from '../models/producto';
 import { Sesion, Usuario } from '../models/usuario';
 import { formatearEuros } from './formato';
-import { grupoDeCategoria, imagenesDeProducto } from './presentacion';
+import { grupoDeCategoria } from './presentacion';
 
 export function mapearPagina<A, B>(pagina: PaginaApi<A>, mapear: (dto: A) => B): PaginaResultados<B> {
   return {
@@ -53,7 +53,7 @@ export function mapearProducto(dto: ProductoApi): Producto {
     alergenos: dto.alergenos.map((alergeno) => alergeno.nombre),
     estado,
     nota: NOTA_POR_ESTADO[estado],
-    ...imagenesDeProducto(dto.id),
+    imagen: dto.imagenUrl ?? undefined,
   };
 }
 
@@ -69,7 +69,7 @@ export function mapearProductoCarta(dto: ProductoCartaApi): Producto {
     alergenos: [],
     estado,
     nota: NOTA_POR_ESTADO[estado],
-    ...imagenesDeProducto(dto.idProducto),
+    imagen: dto.imagenUrl ?? undefined,
   };
 }
 
@@ -89,6 +89,7 @@ export function productoAPeticion(
     disponible: producto.estado === 'disponible',
     activa: producto.estado !== 'retirado',
     iva: 10,
+    imagenUrl: producto.imagen ?? null,
     alergenosIds: producto.alergenos
       .map((nombre) => idAlergenoPorNombre.get(nombre))
       .filter((id): id is string => !!id),

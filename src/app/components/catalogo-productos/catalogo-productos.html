@@ -11,7 +11,8 @@
     <div class="controles__fila">
       <label class="campo controles__precio">
         <span class="t-etiqueta">Precio máx.</span>
-        <select class="selector" (change)="precioMaximo.set(+$any($event.target).value)">
+        <select class="selector" (change)="precioMaximo.set($any($event.target).value ? +$any($event.target).value : null)">
+          <option value="" [selected]="precioMaximo() === null">Cualquier precio</option>
           @for (precio of opcionesPrecioMaximo; track precio) {
             <option [value]="precio" [selected]="precio === precioMaximo()">Hasta {{ precio }},00 €</option>
           }

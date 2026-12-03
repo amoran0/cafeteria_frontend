@@ -9,7 +9,7 @@ import { CampoBusqueda } from '../../components/campo-busqueda/campo-busqueda';
 import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado';
 import { TarjetaAnadir } from '../../components/tarjeta-anadir/tarjeta-anadir';
 import { ServicioProductos } from '../../services/servicio-productos';
-import { Producto } from '../../models/producto';
+import { Categoria, Producto } from '../../models/producto';
 import { PipeEuro } from '../../utils/pipe-euro';
 
 /** Categoría o alérgeno que se está renombrando en la lista. */
@@ -72,6 +72,24 @@ export class PaginaGestionCarta {
   protected readonly resultado = signal<ResultadoOperacion | null>(null);
   private readonly notificaciones = inject(ServicioNotificaciones);
   protected readonly edicion = signal<Edicion | null>(null);
+  /** Id de la categoría cuya disponibilidad se está cambiando, para no enviar la petición dos veces. */
+  protected readonly categoriaCambiando = signal<string | null>(null);
+
+  /** RF-03: agota o repone la categoría y todos sus productos (`PATCH /categorias/{id}/disponibilidad`). */
+  protected cambiarDisponibilidadCategoria(categoria: Categoria): void {
+    const disponible = !categoria.disponible;
+    this.categoriaCambiando.set(categoria.id);
+    this.servicioProductos.cambiarDisponibilidadCategoria(categoria.id, disponible).subscribe({
+      next: () => {
+        this.categoriaCambiando.set(null);
+        this.avisar('exito', `«${categoria.nombre}» ${disponible ? 'vuelve a estar disponible' : 'está agotada'}.`);
+      },
+      error: (errorCambio: Error) => {
+        this.categoriaCambiando.set(null);
+        this.avisar('peligro', errorCambio.message);
+      },
+    });
+  }
 
   protected reactivar(producto: Producto): void {
     this.servicioProductos.reactivar(producto.id).subscribe({

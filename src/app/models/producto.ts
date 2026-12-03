@@ -29,8 +29,7 @@ export interface Producto {
   categoriaId: string;
   alergenos: Alergeno[];
   estado: EstadoProducto;
-  /** Ruta relativa a /public, p. ej. `img/espresso.jpg`. No viene de la API (`utils/presentacion.ts`). */
+  /** URL de la imagen en Cloudinary · `imagenUrl` en la API. */
   imagen?: string;
-  imagenDetalle?: string;
   nota?: string;
 }

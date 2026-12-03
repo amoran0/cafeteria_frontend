@@ -7,8 +7,8 @@
 } @else if (producto(); as productoActual) {
   <div class="detalle">
     <div class="detalle__foto">
-      @if ((productoActual.imagenDetalle ?? productoActual.imagen) && !imagenNoDisponible()) {
-        <img [src]="productoActual.imagenDetalle ?? productoActual.imagen" [alt]="productoActual.nombre" (error)="imagenNoDisponible.set(true)" />
+      @if (productoActual.imagen && !imagenNoDisponible()) {
+        <img [src]="productoActual.imagen"[alt]="productoActual.nombre" (error)="imagenNoDisponible.set(true)" />
       } @else {
         <div class="detalle__sin-imagen"></div>
       }

@@ -8,6 +8,7 @@ import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina
 import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioPedidos } from '../../services/servicio-pedidos';
 import { ServicioProductos } from '../../services/servicio-productos';
+import { NEGOCIO } from '../../utils/negocio';
 
 type Seccion = 'como-funciona' | 'perfil' | 'turno' | 'resumen';
 
@@ -74,6 +75,7 @@ export class PaginaInformacionSeccion {
   protected readonly autenticacion = inject(ServicioAutenticacion);
   protected readonly servicioPedidos = inject(ServicioPedidos);
   protected readonly servicioProductos = inject(ServicioProductos);
+  protected readonly negocio = NEGOCIO;
 
   protected readonly textos = computed(() => TITULO_Y_SUBTITULO_POR_SECCION[this.seccion()]);
   /** Perfil: muestra u oculta la lista de cupones del cliente. */

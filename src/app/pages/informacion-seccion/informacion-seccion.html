@@ -52,7 +52,7 @@
       <app-tarjeta-indicador etiqueta="En preparación" [valor]="servicioPedidos.cantidadPorEstado().en_preparacion" />
       <app-tarjeta-indicador etiqueta="Listos" [valor]="servicioPedidos.cantidadPorEstado().listo" />
     </div>
-    <app-aviso tono="informacion" titulo="Turno de tarde · 14:00 – 20:30">Recuerda revisar la disponibilidad antes del cierre.</app-aviso>
+    <app-aviso tono="informacion" [titulo]="'Horario · ' + negocio.apertura.desde + ' – ' + negocio.apertura.hasta">Recuerda revisar la disponibilidad antes del cierre.</app-aviso>
   }
   @case ('resumen') {
     <div class="indicadores">

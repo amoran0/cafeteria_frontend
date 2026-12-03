@@ -31,6 +31,8 @@ export interface ProductoApi {
   /** `false` = baja lógica (RN-01). */
   activa: boolean;
   iva: number | null;
+  /** URL de la imagen en Cloudinary; `null` si el producto no tiene. */
+  imagenUrl: string | null;
   alergenos: AlergenoApi[];
 }
 
@@ -41,6 +43,7 @@ export interface ProductoCartaApi {
   descripcion: string | null;
   precioVenta: number;
   disponible: boolean;
+  imagenUrl: string | null;
   categoria: { idCategoria: string; nombre: string };
 }
 
@@ -53,6 +56,7 @@ export interface ProductoPeticionApi {
   disponible?: boolean;
   activa: boolean;
   iva?: number | null;
+  imagenUrl?: string | null;
   alergenosIds?: string[];
 }
 

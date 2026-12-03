@@ -93,6 +93,31 @@
       <textarea class="entrada area-texto" rows="3" formControlName="descripcion"></textarea>
     </label>
 
+    <div class="campo">
+      <span class="t-etiqueta" id="imagen-label">Imagen</span>
+      <div class="imagen-producto">
+        @if (formulario.controls.imagen.value; as urlImagen) {
+          <img class="imagen-producto__vista" [src]="urlImagen" alt="Imagen actual del producto" />
+        } @else {
+          <div class="imagen-producto__vista imagen-producto__vacia">Sin imagen</div>
+        }
+        <div class="imagen-producto__acciones">
+          <label class="boton boton--secundario" [class.esta-subiendo]="subiendoImagen()">
+            @if (subiendoImagen()) {
+              <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Subiendo…
+            } @else {
+              {{ formulario.controls.imagen.value ? 'Cambiar imagen' : 'Subir imagen' }}
+            }
+            <input type="file" class="imagen-producto__selector" [accept]="tiposImagen" [disabled]="subiendoImagen()" (change)="elegirImagen($event)" aria-labelledby="imagen-label" />
+          </label>
+          <span class="t-leyenda atenuado">JPG, PNG o WebP, hasta 2 MB. El producto se actualiza al pulsar Guardar.</span>
+        </div>
+      </div>
+      @if (errorImagen(); as mensajeErrorImagen) {
+        <span class="error-campo">{{ mensajeErrorImagen }}</span>
+      }
+    </div>
+
     <app-aviso tono="informacion" titulo="Cada pedido conserva su precio">
       El precio vigente se fija al crear cada pedido. Los cambios futuros no alteran los pedidos anteriores.
     </app-aviso>
@@ -102,11 +127,11 @@
     }
 
     <div class="fila">
-      <button type="submit" class="boton boton--primario" [disabled]="guardando() || cargandoProducto()">
+      <button type="submit" class="boton boton--primario" [disabled]="guardando() || cargandoProducto() || subiendoImagen()">
         @if (guardando()) {
           <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
         }
-        {{ guardando() ? 'Guardando…' : esNuevo() ? 'Crear producto' : 'Guardar cambios' }}
+        {{ guardando() ? 'Guardando…' : 'Guardar' }}
       </button>
       <a class="boton boton--secundario" routerLink="/admin/carta">Cancelar</a>
     </div>

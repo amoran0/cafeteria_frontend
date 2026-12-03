@@ -63,6 +63,9 @@
                 <strong class="expandir">{{ categoria.nombre }}</strong>
                 <span class="atenuado">{{ categoria.productosActivos }} productos activos</span>
                 <app-etiqueta-estado [estado]="categoria.disponible ? 'disponible' : 'agotado'" />
+                <button type="button" class="boton boton--secundario boton--pequeno" [disabled]="categoriaCambiando() === categoria.id"
+                  (click)="cambiarDisponibilidadCategoria(categoria)"
+                  [attr.aria-label]="(categoria.disponible ? 'Agotar ' : 'Reponer ') + categoria.nombre">{{ categoria.disponible ? 'Agotar' : 'Reponer' }}</button>
                 <button type="button" class="boton boton--discreto boton--pequeno" (click)="empezarEdicion('categoria', categoria.id, categoria.nombre)"
                   [attr.aria-label]="'Renombrar ' + categoria.nombre"><app-icono nombre="lapiz" [tamano]="14" /> Renombrar</button>
               }
@@ -107,7 +110,8 @@
           (anadir)="crearCategoria($event)"
         />
         <app-aviso tono="informacion" titulo="Agotar una categoría">
-          El barista puede agotar o reponer una categoría entera desde su pantalla de disponibilidad.
+          Agotar una categoría agota también todos sus productos, y reponerla los vuelve a poner disponibles.
+          El barista puede hacer lo mismo desde su pantalla de disponibilidad.
         </app-aviso>
       }
       @case ('alergenos') {

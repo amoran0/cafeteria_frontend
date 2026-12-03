@@ -10,12 +10,12 @@
     </div>
     <label class="campo">
       <span class="t-etiqueta">Solicitud de CineTown</span>
-      <input class="entrada" formControlName="referencia" />
+      <input class="entrada" formControlName="referencia" placeholder="Referencia de la solicitud" />
     </label>
     <div class="rejilla-formulario columnas-2">
       <label class="campo">
         <span class="t-etiqueta">Código solicitado</span>
-        <input class="entrada" formControlName="codigo" [class.es-invalido]="formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid)" />
+        <input class="entrada" formControlName="codigo" placeholder="CINE5" autocomplete="off" [class.es-invalido]="formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid)" />
       </label>
       <label class="campo">
         <span class="t-etiqueta">Descuento fijo (€)</span>
@@ -40,7 +40,7 @@
     </div>
     <label class="campo">
       <span class="t-etiqueta">Email destinatario</span>
-      <input class="entrada" type="email" formControlName="email" [class.es-invalido]="formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid)" />
+      <input class="entrada" type="email" formControlName="email" placeholder="cliente@ejemplo.com" [class.es-invalido]="formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid)" />
     </label>
     <button type="submit" class="boton boton--primario">Generar para solicitud</button>
 
@@ -48,7 +48,7 @@
       <app-aviso tono="peligro" titulo="No se ha generado">{{ mensajeError }}</app-aviso>
     }
     @if (resumenCuponGenerado(); as resumenCupon) {
-      <app-aviso tono="informacion" [titulo]="formularioSolicitud.controls.codigo.value.toUpperCase() + ' · resultado de la solicitud'">{{ resumenCupon }}</app-aviso>
+      <app-aviso tono="informacion" [titulo]="resumenCupon.codigo + ' · resultado de la solicitud'">{{ resumenCupon.texto }}</app-aviso>
     }
   </form>
 
@@ -56,7 +56,7 @@
     <h2 class="t-titulo-3">Comprobador</h2>
     <label class="campo">
       <span class="t-etiqueta">Código</span>
-      <input class="entrada" formControlName="codigo" autocomplete="off" />
+      <input class="entrada" formControlName="codigo" placeholder="CÓDIGO" autocomplete="off" />
     </label>
     <label class="campo">
       <span class="t-etiqueta">Importe (€)</span>

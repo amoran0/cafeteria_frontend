@@ -99,6 +99,42 @@
   flex-direction: column;
   gap: 8px;
 }
+.imagen-producto {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.imagen-producto__vista {
+  width: 120px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radio-campo);
+  background: var(--color-arena);
+}
+.imagen-producto__vacia {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--color-texto-atenuado);
+}
+.imagen-producto__acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+/* El input de archivo queda oculto: se abre al pulsar la etiqueta, que tiene aspecto de botón */
+.imagen-producto__selector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.esta-subiendo {
+  opacity: 0.7;
+  pointer-events: none;
+}
 @media (max-width: 1000px) {
   .columnas-3,
   .columnas-2,

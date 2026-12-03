@@ -23,7 +23,8 @@ import { Producto } from '../../models/producto';
 import { FiltrosCarta } from '../../utils/filtros-carta';
 import { ServicioProductos } from '../../services/servicio-productos';
 
-const PRECIO_MAXIMO_SIN_FILTRO = 15;
+/** Sin filtro de precio: la carta muestra todos los productos, cuesten lo que cuesten. */
+const PRECIO_MAXIMO_SIN_FILTRO: number | null = null;
 
 /**
  * Filtros + rejilla paginada de la carta. Lo usan la Carta (modo `normal`) y el pedido de barra del barista (modo `barra`).

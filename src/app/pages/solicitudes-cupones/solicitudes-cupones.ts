@@ -21,21 +21,21 @@ export class PaginaSolicitudesCupones {
   protected readonly formatearEuros = formatearEuros;
 
   protected readonly formularioSolicitud = this.constructorFormularios.group({
-    referencia: ['CT2026-1048', Validators.required],
-    codigo: ['CINE5', [Validators.required, Validators.pattern(/^[A-Za-z0-9]{4,16}$/)]],
+    referencia: ['', Validators.required],
+    codigo: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9]{4,16}$/)]],
     descuentoFijo: [5, [Validators.required, Validators.min(1)]],
     desde: [fechaHoyIso(), Validators.required],
-    hasta: [fechaHoyIso(new Date(Date.now() + 19 * 86400000)), Validators.required],
+    hasta: [fechaHoyIso(new Date(Date.now() + 30 * 86400000)), Validators.required],
     usosMax: [1, [Validators.required, Validators.min(1)]],
-    minimoCompra: [15, Validators.min(0)],
-    email: ['marta.r@example.com', [Validators.required, Validators.email]],
+    minimoCompra: [0, Validators.min(0)],
+    email: ['', [Validators.required, Validators.email]],
   });
-  protected readonly resumenCuponGenerado = signal<string | null>(null);
+  protected readonly resumenCuponGenerado = signal<{ codigo: string; texto: string } | null>(null);
   protected readonly errorGeneracion = signal<string | null>(null);
 
   protected readonly formularioComprobacion = this.constructorFormularios.group({
-    codigo: ['MARTA5', Validators.required],
-    importe: [18.5, [Validators.required, Validators.min(0)]],
+    codigo: ['', Validators.required],
+    importe: [0, [Validators.required, Validators.min(0)]],
     email: ['', Validators.email],
   });
   protected readonly resultadoComprobacion = signal<
@@ -54,10 +54,12 @@ export class PaginaSolicitudesCupones {
       .generarParaSolicitud({ ...datosSolicitud, recibida: fechaHoyIso() })
       .subscribe({
         next: (cuponGenerado) =>
-          this.resumenCuponGenerado.set(
-            `Cupón personal de ${formatearEuros(cuponGenerado.valor)} · activo · 0/${cuponGenerado.usosMax} usos · ` +
+          this.resumenCuponGenerado.set({
+            codigo: cuponGenerado.codigo,
+            texto:
+              `Cupón personal de ${formatearEuros(cuponGenerado.valor)} · activo · 0/${cuponGenerado.usosMax} usos · ` +
               `mínimo ${formatearEuros(cuponGenerado.minimoCompra)} · para ${cuponGenerado.email}.`,
-          ),
+          }),
         error: (errorGenerando: Error) => this.errorGeneracion.set(errorGenerando.message),
       });
   }
