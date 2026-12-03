@@ -1,0 +1,77 @@
+:host {
+  display: block;
+  scroll-margin-top: 16px;
+}
+/* En móvil se deja sitio para el botón fijo del menú (arriba a la izquierda). */
+@media (max-width: 900px) {
+  :host {
+    scroll-margin-top: 72px;
+  }
+}
+
+.controles {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.controles__fila {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.controles__precio {
+  width: 170px;
+}
+.resumen {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 28px 0 18px;
+}
+.rejilla {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 24px;
+  align-content: start;
+}
+.final {
+  text-align: center;
+  padding: 20px 0 0;
+}
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px;
+  text-align: center;
+}
+.esta-cargando {
+  opacity: 0.55;
+}
+
+/* Modo barra: más productos a la vista, tarjetas pequeñas */
+:host(.es-barra) .resumen {
+  margin: 16px 0 12px;
+}
+:host(.es-barra) .rejilla {
+  /* Cuadrícula fija de 5 × 5 (25 por página); la última página puede quedar incompleta */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  :host(.es-barra) .rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .controles__precio {
+    width: 100%;
+  }
+  .controles__fila > .boton {
+    width: 100%;
+  }
+}

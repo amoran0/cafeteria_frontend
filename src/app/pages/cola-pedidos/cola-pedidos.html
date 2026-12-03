@@ -3,7 +3,12 @@
   [subtitulo]="'Priorizada por estado y antigüedad; se actualiza sola cada ' + segundosEntreActualizaciones + ' s (última: ' + tiempoDesdeActualizacion() + ').'"
 >
   <button type="button" class="boton boton--secundario" (click)="servicioPedidos.cargar()" [disabled]="servicioPedidos.cargando()">
-    <app-icono nombre="actualizar" /> {{ servicioPedidos.cargando() ? 'Actualizando…' : 'Actualizar cola' }}
+    @if (servicioPedidos.cargando()) {
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+    } @else {
+      <app-icono nombre="actualizar" />
+    }
+    {{ servicioPedidos.cargando() ? 'Actualizando…' : 'Actualizar cola' }}
   </button>
 </app-cabecera-pagina>
 
@@ -50,7 +55,7 @@
         @switch (pedido.estado) {
           @case ('pendiente') {
             <button type="button" class="boton boton--primario expandir" (click)="avanzarEstado(pedido)">Preparar</button>
-            <button type="button" class="boton boton--cancelar" (click)="cancelarPedido(pedido)">Cancelar pedido</button>
+            <button type="button" class="boton boton--cancelar" (click)="pedidoACancelar.set(pedido)">Cancelar pedido</button>
           }
           @case ('en_preparacion') {
             <button type="button" class="boton boton--primario expandir" (click)="avanzarEstado(pedido)">Marcar como listo</button>
@@ -74,3 +79,13 @@
     }
   }
 </div>
+
+<app-dialogo-confirmacion
+  [abierto]="!!pedidoACancelar()"
+  [titulo]="'¿Cancelar el pedido ' + (pedidoACancelar()?.turno ?? '') + '?'"
+  textoAceptar="Cancelar pedido"
+  (aceptar)="cancelarPedido()"
+  (cerrar)="pedidoACancelar.set(null)"
+>
+  El pedido saldrá de la cola. Si tenía un cupón, se le devuelve el uso.
+</app-dialogo-confirmacion>

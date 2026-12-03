@@ -3,7 +3,7 @@
 @if (error(); as mensajeError) {
   <app-aviso tono="peligro" titulo="No se ha podido cargar el informe">{{ mensajeError }}</app-aviso>
 } @else if (cargando()) {
-  <p class="atenuado">Cargando informe…</p>
+  <p class="atenuado"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando informe…</p>
 }
 
 @if (metricas(); as metricasDia) {
@@ -11,14 +11,14 @@
     <app-tarjeta-indicador [etiqueta]="'Ventas del día · ' + formatearFecha(metricasDia.fecha)" [valor]="formatearEuros(metricasDia.ventas)" pista="Solo pedidos entregados" />
     <app-tarjeta-indicador etiqueta="Pedidos" [valor]="metricasDia.pedidos" [pista]="(metricasDia.variacionPedidosAyer > 0 ? '+' : '') + metricasDia.variacionPedidosAyer + ' pedidos vs. ayer'" />
     <app-tarjeta-indicador etiqueta="Ticket medio" [valor]="formatearEuros(metricasDia.ticketMedio)" [pista]="(metricasDia.variacionTicketAyer > 0 ? '+' : '') + formatearEuros(metricasDia.variacionTicketAyer) + ' vs. ayer'" />
-    <app-tarjeta-indicador etiqueta="Descuentos" [valor]="formatearEuros(metricasDia.descuentos)" [pista]="porcentajeDescuentos().toLocaleString('es-ES') + ' % sobre ventas'" />
+    <app-tarjeta-indicador etiqueta="Base imponible" [valor]="formatearEuros(metricasDia.base)" [pista]="'IVA 10 %: ' + formatearEuros(metricasDia.iva)" />
   </div>
 }
 
 <div class="distribucion">
   <section class="tarjeta tarjeta--amplia pila">
     <div class="tarjeta__cabecera">
-      <h2 class="t-titulo-3">Ventas por franja</h2>
+      <h2 class="t-titulo-3">Desglose del día</h2>
       <span class="insignia insignia--informacion">En directo</span>
     </div>
     <form class="filtro" (submit)="$event.preventDefault(); aplicarDia(campoDia.value)">
@@ -29,21 +29,16 @@
       <button class="boton boton--primario" type="submit">Aplicar</button>
     </form>
 
-    @if (!hayVentas()) {
-      <p class="atenuado">Aún no hay ventas este día.</p>
-    } @else {
-    <div class="grafico" role="img" [attr.aria-label]="'Ventas por franja horaria del ' + formatearFecha(diaSeleccionado())">
-      @for (franja of ventasPorFranja(); track franja.hora) {
-        <div class="grafico__columna">
-          <span class="grafico__valor">{{ franja.importe | euro }}</span>
-          <div class="grafico__barra" [class.es-maximo]="franja.importe === importeMaximoFranja()" [style.height.%]="(franja.importe / importeMaximoFranja()) * 100"></div>
-          <span class="grafico__etiqueta">{{ franja.hora }}</span>
-        </div>
-      }
-    </div>
-    }
     @if (metricas(); as metricasDia) {
-      <p class="nota">Total del día: {{ metricasDia.ventas | euro }} · solo pedidos entregados</p>
+      @if (!metricasDia.pedidos) {
+        <p class="atenuado">Aún no hay pedidos entregados este día.</p>
+      } @else {
+        <dl class="desglose">
+          <div><dt>Base imponible</dt><dd class="tabular">{{ metricasDia.base | euro }}</dd></div>
+          <div><dt>IVA (10 %)</dt><dd class="tabular">{{ metricasDia.iva | euro }}</dd></div>
+          <div class="desglose__total"><dt>Total</dt><dd class="tabular">{{ metricasDia.ventas | euro }}</dd></div>
+        </dl>
+      }
     }
   </section>
 

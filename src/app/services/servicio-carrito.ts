@@ -42,6 +42,7 @@ export class ServicioCarrito {
     leerJson<LineaGuardada[]>(CLAVE_CARRITO_GUARDADO) ?? [],
   );
 
+  /** Líneas con el producto al día, para detectar en el momento los que se agotan. */
   readonly lineas = computed<LineaCarrito[]>(() =>
     this.lineasGuardadas().flatMap((lineaGuardada) => {
       const producto = this.servicioProductos.porId(lineaGuardada.productoId);
@@ -85,6 +86,14 @@ export class ServicioCarrito {
 
   constructor() {
     effect(() => guardarJson(CLAVE_CARRITO_GUARDADO, this.lineasGuardadas()));
+    // El carrito se comparte en el navegador: al cambiar de usuario (p. ej. barista → cliente) se vacía.
+    let emailAnterior = this.autenticacion.usuario()?.email;
+    effect(() => {
+      const email = this.autenticacion.usuario()?.email;
+      if (email === emailAnterior) return;
+      emailAnterior = email;
+      untracked(() => this.vaciar());
+    });
     // Si cambia el subtotal con un cupón aplicado, se revalida (importe mínimo).
     effect(() => {
       const subtotal = this.subtotal();
@@ -102,7 +111,7 @@ export class ServicioCarrito {
     const codigoNormalizado = codigo.trim().toUpperCase();
     const subtotal = this.subtotal();
     return this.servicioCupones
-      .validar(codigoNormalizado, subtotal, this.autenticacion.usuario()?.email)
+      .validar(codigoNormalizado, subtotal, this.emailDelPedido())
       .pipe(
         tap({
           next: (validacion) => {
@@ -114,6 +123,12 @@ export class ServicioCarrito {
         }),
         map((validacion) => validacion.descuento),
       );
+  }
+
+  /** Un pedido de barra (barista) no tiene cliente: los cupones personales no le valen. */
+  private emailDelPedido(): string | null {
+    const usuario = this.autenticacion.usuario();
+    return usuario?.rol === 'cliente' ? usuario.email : null;
   }
 
   quitarCupon(): void {

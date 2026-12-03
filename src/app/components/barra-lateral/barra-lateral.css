@@ -67,7 +67,12 @@
   gap: 1px;
   line-height: 1.25;
   min-width: 0;
-  overflow-wrap: anywhere;
+}
+/* Una sola línea: si el correo no cabe, se corta con "…" (el completo sale en el title al pasar el ratón) */
+.rol__nombre {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .rol__detalle {
   font: 400 13px var(--fuente-sans);
@@ -110,9 +115,6 @@
   color: var(--color-barra-lateral-suave);
   text-decoration: none;
   font: 500 15px var(--fuente-sans);
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .menu__elemento:hover {
@@ -177,9 +179,6 @@
   color: var(--color-barra-lateral-suave);
   font: 600 14px var(--fuente-sans);
   cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .sesion__salir:hover {

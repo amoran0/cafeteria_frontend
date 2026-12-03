@@ -5,14 +5,14 @@
       Elige en la carta, haz tu pedido y recógelo en barra con tu número de turno.
     </p>
     <div class="hero__acciones">
-      <a class="boton boton--primario" [routerLink]="autenticacion.rol() === 'cliente' ? '/pedido' : '/acceder'">
+      <a class="boton boton--primario" [routerLink]="autenticacion.puedePedir() ? '/pedido' : '/acceder'">
         <app-icono nombre="bolsa-compra" />
         Realizar pedido
       </a>
       <a class="boton boton--discreto" routerLink="/como-pedir">Cómo pedir</a>
     </div>
   </div>
-  <div class="hero__imagen">
+  <div class="hero__imagen fade desde-abajo" [class.show]="imagenVisible()">
     <img
       src="img/roll-canela-detalle.jpg"
       alt="Roll de canela glaseado sobre un plato de cerámica, junto a la ventana del local"
@@ -24,82 +24,8 @@
   </div>
 </section>
 
-<div class="seccion-carta" #inicioCarta>
+<div class="seccion-carta">
   <h2 class="t-titulo-1">Carta</h2>
 </div>
 
-<section class="controles" aria-label="Filtros de la carta">
-  <div class="controles__fila">
-    <div class="campo expandir">
-      <span class="t-etiqueta">Buscar en la carta</span>
-      <app-campo-busqueda [(valor)]="textoBusqueda" textoIndicativo="Buscar" />
-    </div>
-    <app-grupo-filtros [opciones]="opcionesTipoProducto" [(valor)]="tipoProducto" etiqueta="Tipo de producto" />
-  </div>
-
-  <div class="controles__fila">
-    <label class="campo controles__precio">
-      <span class="t-etiqueta">Precio máx.</span>
-      <select class="selector" (change)="precioMaximo.set(+$any($event.target).value)">
-        @for (precio of opcionesPrecioMaximo; track precio) {
-          <option [value]="precio" [selected]="precio === precioMaximo()">Hasta {{ precio }},00 €</option>
-        }
-      </select>
-    </label>
-    <div class="campo">
-      <span class="t-etiqueta">Disponibilidad</span>
-      <app-grupo-filtros [opciones]="opcionesDisponibilidad" [(valor)]="estadoDisponibilidad" etiqueta="Disponibilidad" />
-    </div>
-    <div class="campo expandir">
-      <span class="t-etiqueta">Excluir alérgenos</span>
-      <app-selector-multiple
-        [opciones]="alergenos()"
-        [(valor)]="alergenosExcluidos"
-        etiqueta="Excluir alérgenos"
-        textoIndicativo="Ej.: Gluten, Leche, Sésamo…"
-      />
-    </div>
-    @if (hayFiltrosActivos()) {
-      <button type="button" class="boton boton--secundario" (click)="quitarFiltros()">
-        <app-icono nombre="cerrar" [tamano]="15" />
-        Borrar filtros
-      </button>
-    }
-  </div>
-</section>
-
-<div class="resumen">
-  <strong>{{ resultado()?.totalElements ?? 0 }} productos</strong>
-  @if (resultado(); as paginaResultados) {
-    @if (paginaResultados.totalPages > 1) {
-      <span class="t-pequeno atenuado">Página {{ paginaResultados.number + 1 }} de {{ paginaResultados.totalPages }}</span>
-    }
-  }
-</div>
-
-@if (error(); as mensajeError) {
-  <app-aviso tono="peligro" titulo="No se ha podido cargar la carta">{{ mensajeError }}</app-aviso>
-} @else if (cargando() && !resultado()) {
-  <p class="atenuado">Cargando la carta…</p>
-} @else if (resultado()?.content?.length) {
-  <ul
-    class="rejilla"
-    [class.esta-cargando]="cargando()"
-    [attr.aria-busy]="cargando()"
-    [style.min-height.px]="altoMinimoRejilla() || null"
-  >
-    @for (producto of resultado()!.content; track producto.id) {
-      <li>
-        <app-tarjeta-producto [producto]="producto" [nombreCategoria]="servicioProductos.nombreCategoria(producto.categoriaId)" />
-      </li>
-    }
-  </ul>
-  <div class="final">
-    <app-paginador [paginaActual]="resultado()!.number" [totalPaginas]="resultado()!.totalPages" (cambiarPagina)="irAPagina($event)" />
-  </div>
-} @else {
-  <div class="vacio tarjeta">
-    <strong class="t-titulo-3">No hay productos con estos filtros</strong>
-    <button type="button" class="boton boton--secundario" (click)="quitarFiltros()">Quitar filtros</button>
-  </div>
-}
+<app-catalogo-productos />

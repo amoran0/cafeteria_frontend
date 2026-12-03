@@ -51,7 +51,6 @@ import { Icono } from '../icono/icono';
       background: none;
       color: var(--color-texto-atenuado);
       cursor: pointer;
-      transition: color 0.18s ease;
     }
     .campo-contrasena__boton:hover {
       color: var(--color-texto);

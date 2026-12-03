@@ -21,13 +21,8 @@
   flex-direction: column;
   gap: 8px;
 }
-.progreso__barra {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--color-arena);
-}
-.progreso .esta-completado .progreso__barra {
-  background: var(--color-primario);
+.progreso .esta-completado .t-etiqueta {
+  color: var(--color-texto);
 }
 .progreso .es-actual .t-etiqueta {
   color: var(--color-primario);
@@ -48,4 +43,13 @@
 }
 .historial li {
   gap: 10px;
+}
+
+.filtro-historial {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 12px;
 }

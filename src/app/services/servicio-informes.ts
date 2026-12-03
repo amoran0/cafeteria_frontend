@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of } from 'rxjs';
-import { ProductoTopApi, VentaFranjaApi, VentasDiaApi } from '../models/api';
-import { MetricasDia, RankingProducto, VentaFranja } from '../models/informe';
+import { Observable, forkJoin, map } from 'rxjs';
+import { ProductoTopApi, VentasDiaApi } from '../models/api';
+import { MetricasDia, RankingProducto } from '../models/informe';
 import { ServicioApi } from './servicio-api';
 import { ServicioProductos } from './servicio-productos';
 import { fechaHoyIso } from '../utils/formato';
@@ -9,6 +9,7 @@ import { redondear } from '../utils/calculos';
 
 const LIMITE_RANKING = 10;
 
+/** Los informes solo cuentan pedidos ENTREGADO (RN-10). */
 @Injectable({ providedIn: 'root' })
 export class ServicioInformes {
   private readonly api = inject(ServicioApi);
@@ -34,22 +35,10 @@ export class ServicioInformes {
           variacionPedidosAyer: hoy.numeroPedidos - diaAnterior.numeroPedidos,
           ticketMedio,
           variacionTicketAyer: redondear(ticketMedio - ticketAnterior),
-          descuentos: hoy.descuentos ?? 0,
+          base: hoy.base,
+          iva: hoy.iva,
         };
       }),
-    );
-  }
-
-  ventasPorFranja(fecha: string): Observable<VentaFranja[]> {
-    // /informes/ventas-franja no existe en el backend: el gráfico sale vacío
-    return this.api.obtener<VentaFranjaApi[]>('/informes/ventas-franja', { fecha }).pipe(
-      catchError(() => of([] as VentaFranjaApi[])),
-      map((franjas) =>
-        franjas.map((franja) => ({
-          hora: `${String(franja.hora).padStart(2, '0')} h`,
-          importe: franja.total,
-        })),
-      ),
     );
   }
 

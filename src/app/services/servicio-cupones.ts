@@ -32,6 +32,7 @@ export class ServicioCupones {
     });
   }
 
+  /** `GET /cupones`: solo con rol ADMIN. */
   cargar(): void {
     this.api.obtener<CuponApi[]>('/cupones').subscribe({
       next: (cuponesRecibidos) => {
@@ -40,11 +41,6 @@ export class ServicioCupones {
       },
       error: (errorCarga: Error) => this.error.set(errorCarga.message),
     });
-  }
-
-  buscar(codigo: string): Cupon | undefined {
-    const codigoNormalizado = codigo.trim().toUpperCase();
-    return this.cuponesCargados().find((cupon) => cupon.codigo === codigoNormalizado);
   }
 
   /** RN-06 lo comprueba el servidor; si no es válido, el error lleva el motivo. */
@@ -69,29 +65,6 @@ export class ServicioCupones {
       map(mapearCupon),
       tap((cuponCreado) => this.cuponesCargados.update((cupones) => [cuponCreado, ...cupones])),
     );
-  }
-
-  actualizar(cupon: Cupon): Observable<Cupon> {
-    return this.api.reemplazar<CuponApi>(`/cupones/${cupon.id}`, cuponAPeticion(cupon)).pipe(
-      map((cuponApi) => ({ ...mapearCupon(cuponApi), usos: cupon.usos })),
-      tap((cuponActualizado) =>
-        this.cuponesCargados.update((cupones) =>
-          cupones.map((cuponExistente) =>
-            cuponExistente.id === cuponActualizado.id ? cuponActualizado : cuponExistente,
-          ),
-        ),
-      ),
-    );
-  }
-
-  eliminar(id: string): Observable<void> {
-    return this.api
-      .eliminar(`/cupones/${id}`)
-      .pipe(
-        tap(() =>
-          this.cuponesCargados.update((cupones) => cupones.filter((cupon) => cupon.id !== id)),
-        ),
-      );
   }
 
   generarParaSolicitud(solicitud: SolicitudCineTown): Observable<Cupon> {

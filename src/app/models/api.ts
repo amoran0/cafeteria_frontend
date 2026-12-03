@@ -119,8 +119,8 @@ export interface CuponApi {
   fechaFin: string | null;
   activo: boolean;
   email: string | null;
-  /** No existe en el backend. */
-  usos?: number;
+  /** Pedidos no cancelados que lo han aplicado (RN-06, RN-08). */
+  usos: number;
 }
 
 export interface CuponPeticionApi {
@@ -152,7 +152,6 @@ export interface VentasDiaApi {
   total: number;
   base: number;
   iva: number;
-  descuentos?: number;
 }
 
 export interface ProductoTopApi {
@@ -160,11 +159,6 @@ export interface ProductoTopApi {
   nombre: string;
   unidadesVendidas: number;
   totalVendido: number;
-}
-
-export interface VentaFranjaApi {
-  hora: number;
-  total: number;
 }
 
 export type RolApi = 'ADMIN' | 'BARISTA' | 'CLIENTE';

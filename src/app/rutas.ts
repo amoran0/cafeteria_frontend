@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { ServicioAutenticacion } from './services/servicio-autenticacion';
 import { guardaSoloInvitados } from './guards/guarda-sesion';
 import { guardaPorRol } from './guards/guarda-rol';
 import { EstructuraAplicacion } from './components/estructura-aplicacion/estructura-aplicacion';
@@ -50,14 +52,22 @@ export const rutas: Routes = [
           import('./pages/registro/registro').then((modulo) => modulo.PaginaRegistro),
       },
 
+      // El barista también crea pedidos (pedido de barra, sin cliente asociado)
       {
         path: '',
         canActivate: [guardaPorRol],
-        data: { roles: ['cliente'] },
+        data: { roles: ['cliente', 'barista'] },
         children: [
           {
             path: 'pedido',
             title: titulo('Mi pedido'),
+            // El barista toma los pedidos en su pantalla con la carta al lado
+            canActivate: [
+              () =>
+                inject(ServicioAutenticacion).rol() === 'barista'
+                  ? inject(Router).parseUrl('/barista/pedido')
+                  : true,
+            ],
             loadComponent: () =>
               import('./pages/realiza-pedido/realiza-pedido').then(
                 (modulo) => modulo.PaginaRealizaPedido,
@@ -71,6 +81,14 @@ export const rutas: Routes = [
                 (modulo) => modulo.PaginaConfirmacionPedido,
               ),
           },
+        ],
+      },
+
+      {
+        path: '',
+        canActivate: [guardaPorRol],
+        data: { roles: ['cliente'] },
+        children: [
           {
             path: 'historial-pedidos',
             title: titulo('Historial de pedidos'),
@@ -94,6 +112,12 @@ export const rutas: Routes = [
               import('./pages/cola-pedidos/cola-pedidos').then(
                 (modulo) => modulo.PaginaColaPedidos,
               ),
+          },
+          {
+            path: 'pedido',
+            title: titulo('Nuevo pedido de barra'),
+            loadComponent: () =>
+              import('./pages/pedido-barra/pedido-barra').then((modulo) => modulo.PaginaPedidoBarra),
           },
           {
             path: 'disponibilidad',

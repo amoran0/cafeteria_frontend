@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Producto } from '../../models/producto';
 import { Router, RouterLink } from '@angular/router';
 import { Aviso } from '../../components/aviso/aviso';
 import { Icono } from '../../components/icono/icono';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
-import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado';
 import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioCarrito } from '../../services/servicio-carrito';
 import { ServicioProductos } from '../../services/servicio-productos';
@@ -11,7 +11,7 @@ import { PipeEuro } from '../../utils/pipe-euro';
 
 @Component({
   selector: 'app-pagina-detalle-producto',
-  imports: [CabeceraPagina, EtiquetaEstado, Aviso, Icono, PipeEuro, RouterLink],
+  imports: [CabeceraPagina, Aviso, Icono, PipeEuro, RouterLink],
   templateUrl: './detalle-producto.html',
   styleUrl: './detalle-producto.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,15 +25,36 @@ export class PaginaDetalleProducto {
   private readonly servicioCarrito = inject(ServicioCarrito);
   private readonly enrutador = inject(Router);
 
-  protected readonly producto = computed(() => this.servicioProductos.porId(this.id()));
+  protected readonly producto = signal<Producto | null>(null);
+  protected readonly cargando = signal(true);
   protected readonly imagenNoDisponible = signal(false);
   protected readonly mensajeAnadido = signal<string | null>(null);
   protected readonly anadido = signal(false);
 
+  constructor() {
+    // El detalle se pide a la API porque la carta paginada no incluye los alérgenos.
+    effect(() => {
+      const id = this.id();
+      untracked(() => {
+        this.cargando.set(true);
+        this.servicioProductos.obtener(id).subscribe({
+          next: (producto) => {
+            this.producto.set(producto);
+            this.cargando.set(false);
+          },
+          error: () => {
+            this.producto.set(null);
+            this.cargando.set(false);
+          },
+        });
+      });
+    });
+  }
+
   protected anadirAlPedido(): void {
     const producto = this.producto();
     if (!producto) return;
-    if (this.autenticacion.rol() !== 'cliente') {
+    if (!this.autenticacion.puedePedir()) {
       this.enrutador.navigate(['/acceder'], { queryParams: { volver: '/carta/' + producto.id } });
       return;
     }

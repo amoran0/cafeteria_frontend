@@ -1,5 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of, tap } from 'rxjs';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Observable, forkJoin, map, of, tap } from 'rxjs';
 import {
   AlergenoApi,
   CategoriaApi,
@@ -11,6 +11,7 @@ import {
 import { Alergeno, Categoria, EstadoProducto, Producto } from '../models/producto';
 import { PaginaResultados } from '../models/pagina';
 import { ServicioApi } from './servicio-api';
+import { ServicioAutenticacion } from './servicio-autenticacion';
 import { FiltrosCarta, parametrosDeFiltrosCarta } from '../utils/filtros-carta';
 import {
   mapearCategoria,
@@ -26,6 +27,7 @@ const TAMANO_CATALOGO_COMPLETO = 500;
 @Injectable({ providedIn: 'root' })
 export class ServicioProductos {
   private readonly api = inject(ServicioApi);
+  private readonly autenticacion = inject(ServicioAutenticacion);
 
   private readonly productosCargados = signal<Producto[]>([]);
   private readonly categoriasCargadas = signal<Categoria[]>([]);
@@ -35,6 +37,8 @@ export class ServicioProductos {
 
   readonly productos = this.productosCargados.asReadonly();
   readonly categorias = this.categoriasCargadas.asReadonly();
+  /** Alérgenos con su id, para poder renombrarlos. */
+  readonly listaAlergenos = this.alergenosCargados.asReadonly();
   readonly alergenos = computed<Alergeno[]>(() =>
     this.alergenosCargados().map((alergeno) => alergeno.nombre),
   );
@@ -46,25 +50,35 @@ export class ServicioProductos {
   );
 
   constructor() {
-    this.cargar();
+    // Se recarga al cambiar de rol: el admin recibe además los productos retirados.
+    effect(() => {
+      this.autenticacion.rol();
+      untracked(() => this.cargar());
+    });
   }
 
-  /** El backend ignora `incluirInactivos`: los retirados nunca llegan. */
+  /**
+   * Carga en paralelo categorías, alérgenos y la carta completa (`forkJoin` espera a todas).
+   * La carta no trae alérgenos: para eso está `obtener()`.
+   */
   cargar(): void {
     this.cargando.set(true);
+    const esAdmin = this.autenticacion.rol() === 'admin';
     forkJoin({
       categorias: this.api.obtener<CategoriaListadoApi[]>('/categorias'),
-      // /alergenos no existe en el backend: la carta carga sin filtro de alérgenos
-      alergenos: this.api.obtener<AlergenoApi[]>('/alergenos').pipe(catchError(() => of([]))),
+      alergenos: this.api.obtener<AlergenoApi[]>('/alergenos'),
       productos: this.api.obtener<PaginaApi<ProductoCartaApi>>('/productos', {
-        incluirInactivos: true,
         size: TAMANO_CATALOGO_COMPLETO,
       }),
+      retirados: esAdmin ? this.api.obtener<ProductoApi[]>('/productos/retirados') : of([]),
     }).subscribe({
-      next: ({ categorias, alergenos, productos }) => {
+      next: ({ categorias, alergenos, productos, retirados }) => {
         this.categoriasCargadas.set(categorias.map(mapearCategoriaListado));
         this.alergenosCargados.set(alergenos);
-        this.productosCargados.set(productos.content.map(mapearProductoCarta));
+        this.productosCargados.set([
+          ...productos.content.map(mapearProductoCarta),
+          ...retirados.map(mapearProducto),
+        ]);
         this.error.set(null);
         this.cargando.set(false);
       },
@@ -84,28 +98,20 @@ export class ServicioProductos {
       idsCategorias: this.categoriasCargadas().map((categoria) => categoria.id),
       idAlergenoPorNombre: this.idAlergenoPorNombre(),
     });
+    // Un grupo de la carta son varias categorías: la API acepta `categoriaId` repetido.
+    // Si el grupo no tiene ninguna categoría no se pide nada (sin el parámetro saldría toda la carta).
     const idsDelGrupo = parametros['categoriaId'] as string[] | undefined;
-    if (!idsDelGrupo) {
-      return this.api
-        .obtener<PaginaApi<ProductoCartaApi>>('/productos', parametros)
-        .pipe(map((paginaApi) => mapearPagina(paginaApi, mapearProductoCarta)));
+    if (idsDelGrupo && !idsDelGrupo.length) {
+      return of({ content: [], number: pagina, size: tamanoPagina, totalElements: 0, totalPages: 1 });
     }
-    // La API solo admite un `categoriaId`: se pide la carta entera y se filtra y pagina aquí.
-    const parametrosSinCategoria = { ...parametros, categoriaId: undefined, page: 0, size: TAMANO_CATALOGO_COMPLETO };
-    return this.api.obtener<PaginaApi<ProductoCartaApi>>('/productos', parametrosSinCategoria).pipe(
-      map((paginaApi) => {
-        const delGrupo = paginaApi.content
-          .map(mapearProductoCarta)
-          .filter((producto) => idsDelGrupo.includes(producto.categoriaId));
-        return {
-          content: delGrupo.slice(pagina * tamanoPagina, (pagina + 1) * tamanoPagina),
-          number: pagina,
-          size: tamanoPagina,
-          totalElements: delGrupo.length,
-          totalPages: Math.max(1, Math.ceil(delGrupo.length / tamanoPagina)),
-        };
-      }),
-    );
+    return this.api
+      .obtener<PaginaApi<ProductoCartaApi>>('/productos', parametros)
+      .pipe(map((paginaApi) => mapearPagina(paginaApi, mapearProductoCarta)));
+  }
+
+  /** Detalle con alérgenos (`GET /productos/{id}`); 404 si el producto está dado de baja. */
+  obtener(id: string): Observable<Producto> {
+    return this.api.obtener<ProductoApi>(`/productos/${id}`).pipe(map(mapearProducto));
   }
 
   porId(id: string): Producto | undefined {
@@ -120,7 +126,10 @@ export class ServicioProductos {
     return this.categoria(id)?.nombre ?? '—';
   }
 
-  /** agotado ⇄ disponible: PATCH disponibilidad · retirar: DELETE · reactivar: PUT con `activa: true`. */
+  /**
+   * Cambia el estado de uno o varios productos en paralelo:
+   * agotado ⇄ disponible con `PATCH /disponibilidad` y retirado con `DELETE` (baja lógica, RN-01).
+   */
   cambiarEstado(ids: string[], estado: EstadoProducto): Observable<Producto[]> {
     const productos = ids
       .map((id) => this.porId(id))
@@ -136,14 +145,6 @@ export class ServicioProductos {
       return this.api
         .eliminar(`/productos/${producto.id}`)
         .pipe(map(() => ({ ...producto, estado: 'retirado' as const, nota: 'Retirado' })));
-    }
-    if (producto.estado === 'retirado') {
-      return this.api
-        .reemplazar<ProductoApi>(
-          `/productos/${producto.id}`,
-          productoAPeticion({ ...producto, estado }, this.idAlergenoPorNombre()),
-        )
-        .pipe(map(mapearProducto));
     }
     return this.api
       .modificar<ProductoApi>(`/productos/${producto.id}/disponibilidad`, {
@@ -163,34 +164,48 @@ export class ServicioProductos {
     );
   }
 
-  crearAlergeno(nombre: string): Observable<Alergeno> {
-    return this.api.crear<AlergenoApi>('/alergenos', { nombre: nombre.trim() }).pipe(
-      tap((alergenoCreado) =>
-        this.alergenosCargados.update((alergenos) => [...alergenos, alergenoCreado]),
-      ),
-      map((alergenoCreado) => alergenoCreado.nombre),
-    );
+  /** Vuelve a poner en la carta un producto dado de baja (`PUT` solo con `activa: true`). */
+  reactivar(id: string): Observable<Producto> {
+    return this.api
+      .reemplazar<ProductoApi>(`/productos/${id}`, { activa: true })
+      .pipe(
+        map(mapearProducto),
+        tap((producto) => this.fusionarCambios([producto])),
+      );
   }
 
   crearCategoria(nombre: string): Observable<Categoria> {
     return this.api.crear<CategoriaApi>('/categorias', { nombre: nombre.trim() }).pipe(
-      map((categoriaCreada) => mapearCategoria(categoriaCreada)),
-      tap((categoriaCreada) =>
-        this.categoriasCargadas.update((categorias) => [...categorias, categoriaCreada]),
+      map((categoriaApi) => mapearCategoria(categoriaApi)),
+      tap((categoria) => this.categoriasCargadas.update((categorias) => [...categorias, categoria])),
+    );
+  }
+
+  renombrarCategoria(id: string, nombre: string): Observable<Categoria> {
+    return this.api.reemplazar<CategoriaApi>(`/categorias/${id}`, { nombre: nombre.trim() }).pipe(
+      map((categoriaApi) => mapearCategoria(categoriaApi, this.categoria(id)?.productosActivos ?? 0)),
+      tap((categoria) =>
+        this.categoriasCargadas.update((categorias) =>
+          categorias.map((existente) => (existente.id === id ? categoria : existente)),
+        ),
       ),
     );
   }
 
-  eliminarCategoria(id: string): Observable<void> {
+  crearAlergeno(nombre: string): Observable<AlergenoApi> {
     return this.api
-      .eliminar(`/categorias/${id}`)
-      .pipe(
-        tap(() =>
-          this.categoriasCargadas.update((categorias) =>
-            categorias.filter((categoria) => categoria.id !== id),
-          ),
+      .crear<AlergenoApi>('/alergenos', { nombre: nombre.trim() })
+      .pipe(tap((alergeno) => this.alergenosCargados.update((alergenos) => [...alergenos, alergeno])));
+  }
+
+  renombrarAlergeno(id: string, nombre: string): Observable<AlergenoApi> {
+    return this.api.reemplazar<AlergenoApi>(`/alergenos/${id}`, { nombre: nombre.trim() }).pipe(
+      tap((alergeno) =>
+        this.alergenosCargados.update((alergenos) =>
+          alergenos.map((existente) => (existente.id === id ? alergeno : existente)),
         ),
-      );
+      ),
+    );
   }
 
   /** RF-03: la API cambia también sus productos, por eso se recarga el catálogo. */
@@ -205,6 +220,7 @@ export class ServicioProductos {
       );
   }
 
+  /** Baja lógica: el producto sigue en los pedidos antiguos y en los informes. */
   retirar(id: string): Observable<Producto[]> {
     return this.cambiarEstado([id], 'retirado');
   }

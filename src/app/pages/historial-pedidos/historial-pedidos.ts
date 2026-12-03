@@ -6,9 +6,10 @@ import { Aviso } from '../../components/aviso/aviso';
 import { Icono } from '../../components/icono/icono';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
 import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado';
+import { GrupoFiltros, OpcionFiltro } from '../../components/grupo-filtros/grupo-filtros';
 import { Paginador } from '../../components/paginador/paginador';
 import { PaginaResultados } from '../../models/pagina';
-import { ETIQUETA_ESTADO, FLUJO_PEDIDO, Pedido } from '../../models/pedido';
+import { ETIQUETA_ESTADO, EstadoPedido, FLUJO_PEDIDO, Pedido } from '../../models/pedido';
 import { ServicioPedidos } from '../../services/servicio-pedidos';
 import { PipeEuro } from '../../utils/pipe-euro';
 import {
@@ -23,7 +24,7 @@ const PEDIDOS_POR_PAGINA = 5;
 
 @Component({
   selector: 'app-pagina-historial-pedidos',
-  imports: [CabeceraPagina, Aviso, Icono, EtiquetaEstado, Paginador, PipeEuro, RouterLink],
+  imports: [CabeceraPagina, Aviso, Icono, EtiquetaEstado, GrupoFiltros, Paginador, PipeEuro, RouterLink],
   templateUrl: './historial-pedidos.html',
   styleUrl: './historial-pedidos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,6 +38,12 @@ export class PaginaHistorialPedidos {
   protected readonly formatearDescuento = formatearDescuento;
   protected readonly resumenLineas = resumenLineas;
 
+  protected readonly opcionesEstado: OpcionFiltro[] = [
+    { valor: 'todos', texto: 'Todos' },
+    { valor: 'entregado', texto: 'Entregados' },
+    { valor: 'cancelado', texto: 'Cancelados' },
+  ];
+  protected readonly filtroEstado = signal('todos');
   protected readonly paginaHistorial = signal(0);
   protected readonly resultadoHistorial = signal<PaginaResultados<Pedido> | null>(null);
   protected readonly cargandoHistorial = signal(true);
@@ -52,7 +59,11 @@ export class PaginaHistorialPedidos {
     interval(SEGUNDOS_SEGUIMIENTO_TURNO * 1000)
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
-        if (this.servicioPedidos.pedidoActivo()) this.servicioPedidos.cargar();
+        const pedidoActivo = this.servicioPedidos.pedidoActivo();
+        if (!pedidoActivo) return;
+        this.servicioPedidos.actualizarPedido(pedidoActivo.id).subscribe({
+          error: (errorSeguimiento: Error) => this.errorHistorial.set(errorSeguimiento.message),
+        });
       });
 
     // Cada cambio de página pide esa página a la API. También se repite cuando se recargan
@@ -60,6 +71,7 @@ export class PaginaHistorialPedidos {
     toObservable(
       computed(() => ({
         pagina: this.paginaHistorial(),
+        estado: this.filtroEstado(),
         actualizacion: this.servicioPedidos.ultimaActualizacion(),
       })),
     )
@@ -68,8 +80,14 @@ export class PaginaHistorialPedidos {
           this.cargandoHistorial.set(true);
           this.errorHistorial.set(null);
         }),
-        switchMap(({ pagina }) =>
-          this.servicioPedidos.buscarMisPedidos(pagina, PEDIDOS_POR_PAGINA).pipe(
+        switchMap(({ pagina, estado }) =>
+          this.servicioPedidos
+            .buscarMisPedidos(
+              pagina,
+              PEDIDOS_POR_PAGINA,
+              estado === 'todos' ? undefined : (estado as EstadoPedido),
+            )
+            .pipe(
             map((paginaRecibida) => ({ pagina: paginaRecibida, mensajeError: null })),
             catchError((errorCarga: Error) => of({ pagina: null, mensajeError: errorCarga.message })),
           ),
@@ -81,6 +99,11 @@ export class PaginaHistorialPedidos {
         this.errorHistorial.set(mensajeError);
         this.cargandoHistorial.set(false);
       });
+  }
+
+  protected cambiarFiltroEstado(estado: string): void {
+    this.filtroEstado.set(estado);
+    this.paginaHistorial.set(0);
   }
 
   protected irAPaginaHistorial(pagina: number): void {

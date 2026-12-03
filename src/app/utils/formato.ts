@@ -49,6 +49,3 @@ export function resumenLineas(lineas: { cantidad: number; nombre: string }[]): s
   return lineas.map((linea) => `${linea.cantidad} × ${linea.nombre}`).join(' · ');
 }
 
-export function listaAlergenos(alergenos: string[]): string {
-  return alergenos.length ? alergenos.join(', ') : 'Sin alérgenos';
-}

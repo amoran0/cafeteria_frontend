@@ -7,6 +7,7 @@ import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado
 import { EstadoProducto, Producto } from '../../models/producto';
 import { ServicioProductos } from '../../services/servicio-productos';
 
+import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
 @Component({
   selector: 'app-pagina-disponibilidad',
   imports: [CabeceraPagina, CampoBusqueda, EtiquetaEstado, Aviso, Icono],
@@ -21,6 +22,7 @@ export class PaginaDisponibilidad {
   protected readonly categoriaSeleccionada = signal('');
   protected readonly cambioMasivoPorConfirmar = signal<EstadoProducto | null>(null);
   protected readonly resultado = signal<ResultadoOperacion | null>(null);
+  private readonly notificaciones = inject(ServicioNotificaciones);
 
   protected readonly productosFiltrados = computed(() => {
     const busqueda = this.textoBusqueda().trim().toLowerCase();
@@ -33,10 +35,6 @@ export class PaginaDisponibilidad {
           (!busqueda || producto.nombre.toLowerCase().includes(busqueda)),
       );
   });
-  /** Productos que el barista puede cambiar (los retirados solo los gestiona el admin). */
-  protected readonly productosEditables = computed(() =>
-    this.productosFiltrados().filter((producto) => producto.estado !== 'retirado'),
-  );
   protected readonly recuentos = computed(() => {
     const todosLosProductos = this.servicioProductos.productos();
     return {
@@ -53,16 +51,27 @@ export class PaginaDisponibilidad {
     });
   }
 
+  /** Productos de la categoría elegida, sin tener en cuenta la búsqueda. */
+  protected readonly productosDeCategoria = computed(() =>
+    this.servicioProductos
+      .productos()
+      .filter((producto) => producto.categoriaId === this.categoriaSeleccionada()),
+  );
+
+  /** RF-03: toda la categoría en una sola petición (`PATCH /categorias/{id}/disponibilidad`). */
   protected cambiarEstadoMasivo(estado: EstadoProducto): void {
     if (this.cambioMasivoPorConfirmar() !== estado) {
       this.cambioMasivoPorConfirmar.set(estado);
       return;
     }
-    const ids = this.productosEditables().map((producto) => producto.id);
-    this.servicioProductos.cambiarEstado(ids, estado).subscribe({
+    const categoriaId = this.categoriaSeleccionada();
+    const total = this.productosDeCategoria().length;
+    this.servicioProductos
+      .cambiarDisponibilidadCategoria(categoriaId, estado === 'disponible')
+      .subscribe({
       next: () => {
         const textoEstado = estado === 'disponible' ? 'disponibles' : 'agotados';
-        this.mostrarResultado('exito', `${ids.length} productos marcados como ${textoEstado}.`);
+        this.mostrarResultado('exito', `${total} productos marcados como ${textoEstado}.`);
         this.cambioMasivoPorConfirmar.set(null);
       },
       error: (errorCambio: Error) => this.mostrarResultado('peligro', errorCambio.message),
@@ -88,7 +97,13 @@ export class PaginaDisponibilidad {
     });
   }
 
+  /** El éxito sale como toast; los errores y avisos se quedan en la página. */
   private mostrarResultado(tono: TonoAviso, texto: string): void {
+    if (tono === 'exito') {
+      this.resultado.set(null);
+      this.notificaciones.exito(texto);
+      return;
+    }
     this.resultado.set({ tono, texto });
   }
 }

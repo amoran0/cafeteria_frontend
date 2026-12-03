@@ -33,6 +33,8 @@ export class ServicioAutenticacion {
   readonly token = computed(() => this.sesion()?.token ?? null);
   readonly rol = computed<Rol>(() => this.sesion()?.usuario.rol ?? 'publico');
   readonly autenticado = computed(() => !!this.sesion());
+  /** Pueden hacer pedidos el cliente (para sí mismo) y el barista (pedido de barra, sin cliente). */
+  readonly puedePedir = computed(() => this.rol() === 'cliente' || this.rol() === 'barista');
 
   iniciarSesion(credenciales: Credenciales): Observable<Sesion> {
     const cuerpo: LoginPeticionApi = {

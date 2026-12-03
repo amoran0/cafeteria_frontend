@@ -5,12 +5,9 @@ export interface MetricasDia {
   variacionPedidosAyer: number;
   ticketMedio: number;
   variacionTicketAyer: number;
-  descuentos: number;
-}
-
-export interface VentaFranja {
-  hora: string;
-  importe: number;
+  /** RN-05: total / 1,10 */
+  base: number;
+  iva: number;
 }
 
 export interface RankingProducto {

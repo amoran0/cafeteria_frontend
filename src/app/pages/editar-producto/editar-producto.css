@@ -99,20 +99,6 @@
   flex-direction: column;
   gap: 8px;
 }
-.caja-peligro {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--radio-campo);
-  background: var(--color-peligro-fondo);
-}
-.caja-peligro__titulo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--color-peligro);
-}
 @media (max-width: 1000px) {
   .columnas-3,
   .columnas-2,

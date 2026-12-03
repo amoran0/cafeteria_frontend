@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Aviso, ResultadoOperacion } from '../../components/aviso/aviso';
+import { Aviso } from '../../components/aviso/aviso';
 import { Icono } from '../../components/icono/icono';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
@@ -28,6 +28,7 @@ function reglasCupon(grupoFormulario: AbstractControl): ValidationErrors | null 
   return Object.keys(errores).length ? errores : null;
 }
 
+import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
 @Component({
   selector: 'app-pagina-cupones',
   imports: [
@@ -56,10 +57,8 @@ export class PaginaCupones {
     { valor: 'vigentes', texto: 'Vigentes' },
     { valor: 'caducados', texto: 'Caducados' },
   ];
-  protected readonly mensaje = signal<string | null>(null);
+  private readonly notificaciones = inject(ServicioNotificaciones);
   protected readonly error = signal<string | null>(null);
-  protected readonly cuponEnEdicion = signal<Cupon | null>(null);
-  protected readonly codigoEnEdicion = computed(() => this.cuponEnEdicion()?.codigo ?? null);
 
   protected readonly cuponesFiltrados = computed(() => {
     const busqueda = this.textoBusqueda().trim().toUpperCase();
@@ -96,7 +95,6 @@ export class PaginaCupones {
       hasta: [''],
       destinatario: ['publico' as 'publico' | 'personal'],
       minimoCompra: [0, [Validators.min(0)]],
-      activo: [true],
       email: ['', Validators.email],
     },
     { validators: reglasCupon },
@@ -113,43 +111,7 @@ export class PaginaCupones {
       : `Hasta ${formatearFechaCorta(cupon.hasta)}`;
   }
 
-  protected editarCupon(cupon: Cupon): void {
-    this.mensaje.set(null);
-    this.error.set(null);
-    this.cuponEnEdicion.set(cupon);
-    this.formulario.reset({
-      codigo: cupon.codigo,
-      valor: cupon.valor,
-      tipo: cupon.tipo,
-      usosMax: cupon.usosMax,
-      desde: cupon.desde,
-      hasta: cupon.hasta ?? '',
-      destinatario: cupon.email ? 'personal' : 'publico',
-      minimoCompra: cupon.minimoCompra,
-      activo: cupon.activo,
-      email: cupon.email ?? '',
-    });
-    this.irAlFormulario();
-  }
-
-  protected empezarCuponNuevo(): void {
-    this.mensaje.set(null);
-    this.error.set(null);
-    this.cuponEnEdicion.set(null);
-    this.formulario.reset();
-    this.irAlFormulario();
-  }
-
-  private irAlFormulario(): void {
-    const formularioCupon = document.getElementById('nuevo-cupon');
-    formularioCupon?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    formularioCupon
-      ?.querySelector<HTMLInputElement>('input:not([readonly])')
-      ?.focus({ preventScroll: true });
-  }
-
   protected guardarCupon(): void {
-    this.mensaje.set(null);
     this.error.set(null);
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
@@ -157,9 +119,8 @@ export class PaginaCupones {
     }
     const valores = this.formulario.getRawValue();
     const codigo = valores.codigo.trim().toUpperCase();
-    const cuponEditado = this.cuponEnEdicion();
     const cupon: Cupon = {
-      id: cuponEditado?.id ?? '',
+      id: '',
       codigo,
       tipo: valores.tipo,
       valor: valores.valor,
@@ -167,38 +128,18 @@ export class PaginaCupones {
       descripcion: '',
       desde: valores.desde,
       hasta: valores.hasta || null,
-      usos: cuponEditado?.usos ?? 0,
+      usos: 0,
       usosMax: valores.usosMax,
       minimoCompra: valores.minimoCompra,
       email: valores.destinatario === 'personal' ? valores.email : undefined,
-      activo: valores.activo,
+      activo: true,
     };
-    const esEdicion = !!cuponEditado;
-    (esEdicion
-      ? this.servicioCupones.actualizar(cupon)
-      : this.servicioCupones.crear(cupon)
-    ).subscribe({
+    this.servicioCupones.crear(cupon).subscribe({
       next: () => {
-        this.mensaje.set(`Cupón ${codigo} ${esEdicion ? 'actualizado' : 'creado'}.`);
-        this.cuponEnEdicion.set(null);
+        this.notificaciones.exito(`Cupón ${codigo} creado.`, 'Cupón guardado');
         this.formulario.reset();
       },
       error: (errorGuardado: Error) => this.error.set(errorGuardado.message),
-    });
-  }
-
-  protected readonly resultadoEliminacion = signal<ResultadoOperacion | null>(null);
-
-  protected eliminarCupon(cupon: Cupon): void {
-    if (!confirm(`¿Eliminar el cupón ${cupon.codigo}? Esta acción no se puede deshacer.`)) return;
-    this.resultadoEliminacion.set(null);
-    this.servicioCupones.eliminar(cupon.id).subscribe({
-      next: () => {
-        if (this.cuponEnEdicion()?.id === cupon.id) this.empezarCuponNuevo();
-        this.resultadoEliminacion.set({ tono: 'exito', texto: `Cupón ${cupon.codigo} eliminado.` });
-      },
-      error: (errorEliminando: Error) =>
-        this.resultadoEliminacion.set({ tono: 'peligro', texto: errorEliminando.message }),
     });
   }
 

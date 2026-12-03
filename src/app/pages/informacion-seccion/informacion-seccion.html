@@ -30,6 +30,15 @@
           <dt class="t-etiqueta">Email</dt><dd>{{ usuario.email }}</dd>
           <dt class="t-etiqueta">Socio FitZone</dt><dd>{{ usuario.dniSocio ? 'Sí · DNI ' + usuario.dniSocio : 'No' }}</dd>
         </dl>
+        <!-- TODO: botones sin funcionalidad todavía -->
+        <div class="fila fila--envolver acciones-perfil">
+          <button type="button" class="boton boton--primario">
+            <app-icono nombre="tarjeta-identidad" /> Añadir beneficio FitZone
+          </button>
+          <button type="button" class="boton boton--secundario">
+            <app-icono nombre="vale" /> Ver cupones usados
+          </button>
+        </div>
       </div>
     }
   }

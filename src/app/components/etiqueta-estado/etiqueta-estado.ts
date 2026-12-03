@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 type TonoEtiqueta = 'exito' | 'informacion' | 'peligro' | 'advertencia' | 'neutro' | 'acento';
 
@@ -21,9 +21,10 @@ const TEXTO_Y_TONO_POR_ESTADO: Record<string, [string, TonoEtiqueta]> = {
   selector: 'app-etiqueta-estado',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display:inline-flex' },
-  template: `<span [class]="'insignia insignia--' + tonoFinal()" [class.insignia--texto]="textoPlano()">{{ textoFinal() }}</span>`,
+  // Sin fondo en toda la web: el tono lo da el color del texto (el fondo queda solo para los avisos)
+  template: `<span [class]="'insignia insignia--' + tonoFinal()">{{ textoFinal() }}</span>`,
   styles: `
-    .insignia--texto {
+    .insignia {
       font-size: 13px;
     }
   `,
@@ -32,7 +33,6 @@ export class EtiquetaEstado {
   readonly estado = input<string>();
   readonly texto = input<string>();
   readonly tono = input<TonoEtiqueta>();
-  readonly textoPlano = input(false, { transform: booleanAttribute });
 
   protected readonly textoFinal = computed(() => this.texto() ?? TEXTO_Y_TONO_POR_ESTADO[this.estado() ?? '']?.[0] ?? this.estado() ?? '');
   protected readonly tonoFinal = computed(() => this.tono() ?? TEXTO_Y_TONO_POR_ESTADO[this.estado() ?? '']?.[1] ?? 'neutro');

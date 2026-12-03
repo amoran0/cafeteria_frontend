@@ -5,12 +5,13 @@ import { filter } from 'rxjs';
 import { PiePagina } from '../pie-pagina/pie-pagina';
 import { Icono } from '../icono/icono';
 import { BarraLateral } from '../barra-lateral/barra-lateral';
+import { Notificaciones } from '../notificaciones/notificaciones';
 import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioCarrito } from '../../services/servicio-carrito';
 
 @Component({
   selector: 'app-estructura-aplicacion',
-  imports: [RouterOutlet, RouterLink, BarraLateral, PiePagina, Icono],
+  imports: [RouterOutlet, RouterLink, BarraLateral, PiePagina, Icono, Notificaciones],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'menuAbierto.set(false)' },
   template: `
@@ -27,13 +28,16 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
         <app-icono [nombre]="menuAbierto() ? 'cerrar' : 'menu'" [tamano]="20" />
       </button>
       <app-barra-lateral id="menu-lateral" class="estructura__navegacion" />
-      <div class="estructura__fondo" (click)="menuAbierto.set(false)"></div>
+      <div class="estructura__fondo fade" [class.show]="menuAbierto()" (click)="menuAbierto.set(false)"></div>
       <div class="estructura__contenido" [attr.inert]="menuAbierto() ? '' : null">
         <main class="estructura__principal" id="contenido" tabindex="-1">
-          <router-outlet />
-          @if (autenticacion.rol() === 'cliente' && servicioCarrito.unidades() && !rutaActual().startsWith('/pedido')) {
-            <a class="barra-pedido boton boton--primario" routerLink="/pedido">
-              <app-icono nombre="bolsa-compra" /> Ver mi pedido ({{ servicioCarrito.unidades() }})
+          <!-- Fundido de Bootstrap (.fade/.show) al cambiar de página -->
+          <div class="fade" [class.show]="paginaVisible()">
+            <router-outlet />
+          </div>
+          @if (autenticacion.puedePedir() && servicioCarrito.unidades() && !rutaActual().startsWith('/pedido') && !rutaActual().startsWith('/barista/pedido')) {
+            <a class="barra-pedido boton boton--primario" [routerLink]="autenticacion.rol() === 'barista' ? '/barista/pedido' : '/pedido'">
+              <app-icono nombre="bolsa-compra" /> {{ autenticacion.rol() === 'barista' ? 'Ver pedido' : 'Ver mi pedido' }} ({{ servicioCarrito.unidades() }})
             </a>
           }
         </main>
@@ -42,6 +46,7 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
         }
       </div>
     </div>
+    <app-notificaciones />
   `,
   styles: `
     .estructura {
@@ -92,9 +97,7 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
         inset: 0 auto 0 0;
         width: var(--ancho-menu-movil);
         z-index: 20;
-        transform: translateX(-100%);
         visibility: hidden;
-        transition: transform 0.25s var(--curva-cajon), visibility 0.25s;
       }
       .estructura__fondo {
         display: block;
@@ -103,9 +106,7 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
         z-index: 10;
         background: rgba(43, 32, 27, 0.5);
         backdrop-filter: blur(2px);
-        opacity: 0;
         pointer-events: none;
-        transition: opacity 0.3s var(--curva-salida);
       }
       .estructura__desplegable {
         display: grid;
@@ -122,29 +123,22 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
         color: var(--color-acento);
         box-shadow: var(--sombra-flotante);
         cursor: pointer;
-        transition: left 0.25s var(--curva-cajon), transform 0.16s var(--curva-salida);
-      }
-      .estructura__desplegable:active {
-        transform: scale(0.94);
       }
       .esta-abierto .estructura__navegacion {
-        transform: none;
         visibility: visible;
-        transition-duration: 0.4s; /* abrir: 0.4s; cerrar: 0.25s */
       }
       .esta-abierto .estructura__fondo {
-        opacity: 1;
         pointer-events: auto;
       }
       .esta-abierto .estructura__desplegable {
         left: calc(var(--ancho-menu-movil) + 12px);
-        transition-duration: 0.4s, 0.16s;
       }
     }
   `,
 })
 export class EstructuraAplicacion {
   protected readonly menuAbierto = signal(false);
+  protected readonly paginaVisible = signal(false);
   private readonly enrutador = inject(Router);
   protected readonly rutaActual = signal(this.enrutador.url);
   protected readonly autenticacion = inject(ServicioAutenticacion);
@@ -159,6 +153,9 @@ export class EstructuraAplicacion {
       .subscribe(() => {
         this.menuAbierto.set(false);
         this.rutaActual.set(this.enrutador.url);
+        // Se quita .show y se vuelve a poner en el siguiente frame para que Bootstrap anime la entrada
+        this.paginaVisible.set(false);
+        requestAnimationFrame(() => this.paginaVisible.set(true));
       });
 
     effect(() => {

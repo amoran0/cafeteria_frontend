@@ -41,7 +41,7 @@ import { Icono } from '../icono/icono';
     .pie__nombre { font: 800 20px/1.2 var(--fuente-sans); color: var(--color-acento); }
     .pie__lema { font: 400 13px/1.4 var(--fuente-sans); color: var(--color-pie-atenuado); }
     .pie__contacto { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; font-style: normal; }
-    .pie__elemento { display: inline-flex; align-items: center; gap: 8px; font: 400 14px var(--fuente-sans); color: var(--color-barra-lateral-suave); text-decoration: none; transition: color .18s ease; }
+    .pie__elemento { display: inline-flex; align-items: center; gap: 8px; font: 400 14px var(--fuente-sans); color: var(--color-barra-lateral-suave); text-decoration: none; }
     a.pie__elemento:hover { color: var(--color-acento); text-decoration: underline; text-underline-offset: 3px; }
     a.pie__elemento:focus-visible { outline-color: var(--color-acento); }
     @media (max-width: 900px) { .pie { padding: 24px 16px; } }

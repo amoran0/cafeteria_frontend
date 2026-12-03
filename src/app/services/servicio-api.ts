@@ -19,6 +19,7 @@ export class ErrorApi extends Error {
   }
 }
 
+/** Todas las peticiones HTTP salen de aquí: los componentes nunca usan `HttpClient`. */
 @Injectable({ providedIn: 'root' })
 export class ServicioApi {
   private readonly clienteHttp = inject(HttpClient);

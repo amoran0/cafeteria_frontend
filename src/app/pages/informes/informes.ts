@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin, interval } from 'rxjs';
+import { interval } from 'rxjs';
 import { Aviso } from '../../components/aviso/aviso';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
-import { MetricasDia, RankingProducto, VentaFranja } from '../../models/informe';
+import { MetricasDia, RankingProducto } from '../../models/informe';
 import { ServicioInformes } from '../../services/servicio-informes';
-import { porcentaje } from '../../utils/calculos';
 import { PipeEuro } from '../../utils/pipe-euro';
 import { formatearEuros, formatearFecha, fechaHoyIso } from '../../utils/formato';
 
@@ -34,21 +33,11 @@ export class PaginaInformes {
   protected readonly metricas = signal<MetricasDia | null>(null);
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly ventasPorFranja = signal<VentaFranja[]>([]);
   protected readonly rankingProductos = signal<RankingProducto[]>([]);
 
-  protected readonly importeMaximoFranja = computed(() =>
-    Math.max(1, ...this.ventasPorFranja().map((franja) => franja.importe)),
-  );
-  protected readonly hayVentas = computed(() => this.ventasPorFranja().some((franja) => franja.importe > 0));
   protected readonly unidadesMaximasRanking = computed(() =>
     Math.max(1, ...this.rankingProductos().map((productoRanking) => productoRanking.unidades)),
   );
-  protected readonly porcentajeDescuentos = computed(() => {
-    const metricasDia = this.metricas();
-    return metricasDia ? porcentaje(metricasDia.descuentos, metricasDia.ventas) : 0;
-  });
-
   constructor() {
     this.aplicarDia(this.diaSeleccionado());
     this.aplicarRango(this.rangoDesde(), this.rangoHasta());
@@ -66,13 +55,9 @@ export class PaginaInformes {
     this.diaSeleccionado.set(fecha);
     if (!enSegundoPlano) this.cargando.set(true);
     this.error.set(null);
-    forkJoin({
-      metricas: this.servicioInformes.metricas(fecha),
-      franjas: this.servicioInformes.ventasPorFranja(fecha),
-    }).subscribe({
-      next: ({ metricas, franjas }) => {
+    this.servicioInformes.metricas(fecha).subscribe({
+      next: (metricas) => {
         this.metricas.set(metricas);
-        this.ventasPorFranja.set(franjas);
         this.cargando.set(false);
       },
       error: (errorInforme: Error) => {

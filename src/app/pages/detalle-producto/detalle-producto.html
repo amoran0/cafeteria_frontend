@@ -2,7 +2,9 @@
   <a class="boton boton--secundario" routerLink="/carta"><app-icono nombre="flecha-izquierda" /> Volver a la carta</a>
 </app-cabecera-pagina>
 
-@if (producto(); as productoActual) {
+@if (cargando()) {
+  <p class="atenuado"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando producto…</p>
+} @else if (producto(); as productoActual) {
   <div class="detalle">
     <div class="detalle__foto">
       @if ((productoActual.imagenDetalle ?? productoActual.imagen) && !imagenNoDisponible()) {
@@ -13,10 +15,6 @@
     </div>
 
     <article class="tarjeta detalle__informacion">
-      <div class="fila">
-        <app-etiqueta-estado tono="neutro" [texto]="servicioProductos.nombreCategoria(productoActual.categoriaId)" />
-        <app-etiqueta-estado [estado]="productoActual.estado" />
-      </div>
       <h2 class="t-titular">{{ productoActual.nombre }}</h2>
       <p class="t-titulo-2 detalle__precio">{{ productoActual.precio | euro }}</p>
       <p class="detalle__descripcion">{{ productoActual.descripcion }}</p>
@@ -52,8 +50,8 @@
       } @else {
         <div class="fila">
           <button type="button" class="boton boton--contorno" [class.esta-anadido]="anadido()" (click)="anadirAlPedido()">
-            <app-icono [nombre]="autenticacion.rol() === 'cliente' ? 'bolsa-compra' : 'iniciar-sesion'" />
-            {{ anadido() ? 'Añadido' : autenticacion.rol() === 'cliente' ? 'Añadir al pedido' : 'Accede para pedir' }}
+            <app-icono [nombre]="autenticacion.puedePedir() ? 'bolsa-compra' : 'iniciar-sesion'" />
+            {{ anadido() ? 'Añadido' : autenticacion.puedePedir() ? 'Añadir al pedido' : 'Accede para pedir' }}
           </button>
           @if (anadido()) {
             <a class="boton boton--discreto" routerLink="/pedido">Ver mi pedido</a>

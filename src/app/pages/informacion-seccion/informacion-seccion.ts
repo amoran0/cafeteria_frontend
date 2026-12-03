@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Aviso } from '../../components/aviso/aviso';
+import { Icono } from '../../components/icono/icono';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
 import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
@@ -22,7 +23,7 @@ const TITULO_Y_SUBTITULO_POR_SECCION: Record<Seccion, [titulo: string, subtitulo
  */
 @Component({
   selector: 'app-pagina-informacion-seccion',
-  imports: [CabeceraPagina, Aviso, TarjetaIndicador, RouterLink],
+  imports: [CabeceraPagina, Aviso, TarjetaIndicador, RouterLink, Icono],
   templateUrl: './informacion-seccion.html',
   styles: `
     .pasos {
@@ -60,6 +61,9 @@ const TITULO_Y_SUBTITULO_POR_SECCION: Record<Seccion, [titulo: string, subtitulo
     }
     .fila--envolver {
       flex-wrap: wrap;
+    }
+    .acciones-perfil {
+      margin-top: 24px;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

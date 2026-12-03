@@ -1,0 +1,44 @@
+@for (linea of servicioCarrito.lineas(); track linea.producto.id + linea.opciones.join(); let indiceLinea = $index) {
+  @let productoNoDisponible = linea.producto.estado !== 'disponible';
+  <div class="linea" [class.esta-agotado]="productoNoDisponible">
+    @if (!compacto()) {
+      <span class="linea__miniatura" [style.background-image]="linea.producto.imagen ? 'url(' + linea.producto.imagen + ')' : null"></span>
+    }
+    <div class="linea__informacion expandir">
+      <div class="fila">
+        <strong>{{ linea.producto.nombre }}</strong>
+        @if (productoNoDisponible) {
+          <app-etiqueta-estado estado="agotado" />
+        }
+      </div>
+      <span class="t-pequeno atenuado">
+        {{ linea.opciones.join(' · ') || 'Sin cambios' }} · {{ linea.precioUnitario | euro }}/u{{ productoNoDisponible ? ' (precio bloqueado)' : '' }}
+      </span>
+    </div>
+    <app-selector-cantidad
+      [valor]="linea.cantidad"
+      (valorChange)="servicioCarrito.cambiarCantidad(indiceLinea, $event)"
+      [maximo]="maximoUnidadesPorLinea"
+      [deshabilitado]="productoNoDisponible"
+      [etiqueta]="linea.producto.nombre"
+    />
+    <strong class="linea__total tabular">{{ totalLinea(linea) | euro }}</strong>
+    <button type="button" class="linea__quitar" [class.es-peligroso]="productoNoDisponible" (click)="servicioCarrito.quitar(indiceLinea)" [attr.aria-label]="'Quitar ' + linea.producto.nombre">
+      <app-icono nombre="cerrar" [tamano]="14" />
+    </button>
+  </div>
+  @if (productoNoDisponible) {
+    <app-aviso tono="peligro" [titulo]="'No se puede pedir ' + linea.producto.nombre">
+      Producto agotado. Retira esta línea; el resto del pedido sigue guardado.
+    </app-aviso>
+  }
+} @empty {
+  <div class="vacio">
+    @if (compacto()) {
+      <p class="atenuado">Toca un producto para añadirlo al pedido.</p>
+    } @else {
+      <p class="atenuado">{{ esBarista() ? 'El pedido está vacío.' : 'Tu pedido está vacío.' }}</p>
+      <a class="boton boton--primario" routerLink="/carta">Ver la carta</a>
+    }
+  </div>
+}

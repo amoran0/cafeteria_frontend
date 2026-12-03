@@ -1,0 +1,90 @@
+:host {
+  display: block;
+}
+.linea {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-borde);
+}
+.linea.esta-agotado {
+  opacity: 0.75;
+  border-bottom: 0;
+}
+.linea.esta-agotado .linea__miniatura {
+  background-color: var(--color-peligro-fondo);
+}
+.linea__miniatura {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-arena) center / cover;
+}
+.linea__informacion {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.linea__total {
+  width: 72px;
+  text-align: right;
+}
+.linea.esta-agotado .linea__total {
+  color: var(--color-peligro);
+}
+.linea__quitar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--color-texto-atenuado);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.linea__quitar.es-peligroso {
+  background: var(--color-peligro-fondo);
+  color: var(--color-peligro);
+}
+@media (hover: hover) and (pointer: fine) {
+  .linea__quitar:hover {
+    background: var(--color-peligro-fondo);
+    color: var(--color-peligro);
+  }
+}
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+/* Compacto (columna del pedido de barra): nombre arriba; cantidad, total y quitar debajo */
+:host(.es-compacto) .linea {
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 10px 0;
+}
+:host(.es-compacto) .linea__informacion {
+  flex: 1 1 100%;
+}
+:host(.es-compacto) .linea__total {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .linea {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  .linea__informacion {
+    flex: 1 1 calc(100% - 60px);
+  }
+  .linea__total {
+    margin-left: auto;
+  }
+}

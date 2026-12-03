@@ -39,6 +39,7 @@ const CONFIGURACION_POR_ROL: Record<Rol, ConfiguracionRol> = {
     icono: 'taza-cafe',
     menu: [
       { texto: 'Cola de pedidos', ruta: '/barista/cola' },
+      { texto: 'Nuevo pedido', ruta: '/barista/pedido' },
       { texto: 'Disponibilidad', ruta: '/barista/disponibilidad' },
       { texto: 'Turno', ruta: '/barista/turno' },
     ],

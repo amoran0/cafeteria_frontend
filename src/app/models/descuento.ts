@@ -1,6 +1,11 @@
 import { DescuentoAplicado, TipoDescuento } from './pedido';
 import { redondear } from '../utils/calculos';
 
+/**
+ * Base de los descuentos del carrito (herencia y polimorfismo).
+ * Cupón y socio FitZone calculan su importe de forma distinta (`calcularImporte`),
+ * pero el carrito los compara con el mismo `aplicar()` para quedarse con el mayor (RN-07).
+ */
 export abstract class Descuento {
   protected constructor(
     readonly tipo: TipoDescuento,

@@ -7,7 +7,8 @@ export interface FiltrosCarta {
   grupo: string;
   estado: string;
   precioMaximo: number;
-  alergenosExcluidos: string[];
+  /** RF-02 solo permite excluir un alérgeno. */
+  alergenoExcluido: string;
 }
 
 export interface CatalogoFiltros {
@@ -30,9 +31,7 @@ export function parametrosDeFiltrosCarta(
         : categoriasDelGrupo(filtros.grupo as GrupoCarta, catalogo.idsCategorias),
     disponible: filtros.estado === 'todos' ? undefined : filtros.estado === 'disponible',
     precioMaximo: filtros.precioMaximo,
-    sinAlergenoId: filtros.alergenosExcluidos
-      .map((nombre) => catalogo.idAlergenoPorNombre.get(nombre))
-      .filter((id): id is string => !!id),
+    sinAlergenoId: catalogo.idAlergenoPorNombre.get(filtros.alergenoExcluido),
     page: pagina,
     size: tamanoPagina,
   };

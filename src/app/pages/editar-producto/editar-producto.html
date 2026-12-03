@@ -45,9 +45,6 @@
         <select class="selector" formControlName="estado">
           <option value="disponible">Disponible</option>
           <option value="agotado">Agotado</option>
-          @if (formulario.controls.estado.value === 'retirado') {
-            <option value="retirado">Retirado</option>
-          }
         </select>
       </label>
       <div class="campo alergenos" tabindex="-1" (focusout)="cerrarDesplegableAlergenos($event)">
@@ -102,12 +99,13 @@
 
     @if (errorGuardado(); as mensajeErrorGuardado) {
       <app-aviso tono="peligro" titulo="No se han podido guardar los cambios">{{ mensajeErrorGuardado }}</app-aviso>
-    } @else if (cambiosGuardados() && formulario.pristine) {
-      <app-aviso tono="exito">Cambios guardados.</app-aviso>
     }
 
     <div class="fila">
-      <button type="submit" class="boton boton--primario" [disabled]="guardando()">
+      <button type="submit" class="boton boton--primario" [disabled]="guardando() || cargandoProducto()">
+        @if (guardando()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        }
         {{ guardando() ? 'Guardando…' : esNuevo() ? 'Crear producto' : 'Guardar cambios' }}
       </button>
       <a class="boton boton--secundario" routerLink="/admin/carta">Cancelar</a>
@@ -116,7 +114,7 @@
 
   @if (producto(); as productoActual) {
     <section class="tarjeta tarjeta--amplia retirar">
-      <h2 class="t-titulo-3">{{ productoActual.estado === 'retirado' ? 'Producto retirado' : 'Retirar de la carta' }}</h2>
+      <h2 class="t-titulo-3">Retirar de la carta</h2>
       <div class="retirar__cuerpo">
         <div class="retirar__resumen">
           <strong class="t-titulo-pequeno">{{ productoActual.nombre }}</strong>
@@ -127,26 +125,20 @@
           <span class="t-leyenda atenuado">IVA 10 % incluido</span>
         </div>
 
-        @if (productoActual.estado === 'retirado') {
-          <app-aviso tono="informacion" titulo="No aparece en la carta">
-            Se conserva en pedidos antiguos y ventas históricas.
-            <button accion-aviso type="button" class="boton boton--secundario boton--pequeno" (click)="reactivarEnCarta()">Volver a la carta</button>
-          </app-aviso>
-        } @else if (pidiendoConfirmacionRetirada()) {
-          <div class="caja-peligro">
-            <strong class="caja-peligro__titulo"><app-icono nombre="circulo-alerta" /> ¿Retirar producto?</strong>
-            <p>{{ productoActual.nombre }} desaparecerá de la carta y no podrá pedirse. Se conservará en los pedidos antiguos y en las ventas históricas.</p>
-            <div class="fila">
-              <button type="button" class="boton boton--peligro" (click)="retirarProducto()">Retirar producto</button>
-              <button type="button" class="boton boton--secundario" (click)="pidiendoConfirmacionRetirada.set(false)">Cancelar</button>
-            </div>
-          </div>
-        } @else {
-          <div>
-            <button type="button" class="boton boton--peligro" (click)="pidiendoConfirmacionRetirada.set(true)">Retirar de la carta…</button>
-          </div>
-        }
+        <div>
+          <button type="button" class="boton boton--peligro" (click)="pidiendoConfirmacionRetirada.set(true)">Retirar de la carta…</button>
+        </div>
       </div>
     </section>
+
+    <app-dialogo-confirmacion
+      [abierto]="pidiendoConfirmacionRetirada()"
+      titulo="¿Retirar producto?"
+      textoAceptar="Retirar producto"
+      (aceptar)="retirarProducto()"
+      (cerrar)="pidiendoConfirmacionRetirada.set(false)"
+    >
+      {{ productoActual.nombre }} desaparecerá de la carta y no podrá pedirse. Se conservará en los pedidos antiguos y en las ventas históricas.
+    </app-dialogo-confirmacion>
   }
 }

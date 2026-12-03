@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, computed, input, signal } from '@angular/core';
 import { Icono, NombreIcono } from '../icono/icono';
 
 export type TonoAviso = 'exito' | 'informacion' | 'peligro' | 'advertencia';
@@ -19,7 +19,12 @@ const ICONO_POR_TONO: Partial<Record<TonoAviso, NombreIcono>> = {
   selector: 'app-aviso',
   imports: [Icono],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.role]': "tono() === 'peligro' ? 'alert' : 'status'" },
+  host: {
+    '[attr.role]': "tono() === 'peligro' ? 'alert' : 'status'",
+    // Aparece con el fundido de Bootstrap: .fade y, tras el primer render, .show
+    class: 'fade',
+    '[class.show]': 'visible()',
+  },
   template: `
     <div class="aviso" [class]="'aviso aviso--' + tono()">
       @if (iconoDelTono(); as icono) {
@@ -81,6 +86,12 @@ const ICONO_POR_TONO: Partial<Record<TonoAviso, NombreIcono>> = {
   `,
 })
 export class Aviso {
+  protected readonly visible = signal(false);
+
+  constructor() {
+    afterNextRender(() => requestAnimationFrame(() => this.visible.set(true)));
+  }
+
   readonly tono = input<TonoAviso>('informacion');
   readonly titulo = input<string>();
   protected readonly iconoDelTono = computed(() => ICONO_POR_TONO[this.tono()]);

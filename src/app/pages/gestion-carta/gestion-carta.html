@@ -5,17 +5,20 @@
     <span class="t-etiqueta">Buscar</span>
     <app-campo-busqueda [(valor)]="textoBusqueda" textoIndicativo="Nombre o categoría…" />
   </div>
-  <app-grupo-filtros [opciones]="opcionesSeccion()" [(valor)]="seccionVisible" etiqueta="Sección" />
+  <app-grupo-filtros [opciones]="opcionesSeccion()" [valor]="seccionVisible()" (valorChange)="cambiarSeccion($event)" etiqueta="Sección" />
 </div>
 
 <div class="distribucion">
   <section class="tarjeta tarjeta--amplia">
+    @if (resultado(); as aviso) {
+      <app-aviso [tono]="aviso.tono">{{ aviso.texto }}</app-aviso>
+    }
     @switch (seccionVisible()) {
       @case ('productos') {
         @if (servicioProductos.error(); as mensajeError) {
           <app-aviso tono="peligro" titulo="No se ha podido cargar la carta">{{ mensajeError }}</app-aviso>
         } @else if (servicioProductos.cargando()) {
-          <p class="atenuado">Cargando productos…</p>
+          <p class="atenuado"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando productos…</p>
         }
         <div class="tarjeta__cabecera">
           <h2 class="t-titulo-3">Productos</h2>
@@ -30,13 +33,16 @@
               <tr>
                 <td>
                   <strong>{{ producto.nombre }}</strong>
-                  <p class="t-pequeno atenuado">{{ producto.alergenos.join(' · ') || 'Sin alérgenos' }}</p>
                 </td>
                 <td class="atenuado">{{ servicioProductos.nombreCategoria(producto.categoriaId) }}</td>
                 <td class="numero"><strong>{{ producto.precio | euro }}</strong></td>
                 <td><app-etiqueta-estado [estado]="producto.estado === 'retirado' ? 'retirado' : 'activo'" /></td>
                 <td class="numero">
-                  <a class="boton-enlace" [routerLink]="['/admin/carta', producto.id]"><app-icono nombre="lapiz" [tamano]="14" /> Editar</a>
+                  @if (producto.estado === 'retirado') {
+                    <button type="button" class="boton boton--secundario boton--pequeno" (click)="reactivar(producto)">Volver a la carta</button>
+                  } @else {
+                    <a class="boton-enlace" [routerLink]="['/admin/carta', producto.id]"><app-icono nombre="lapiz" [tamano]="14" /> Editar</a>
+                  }
                 </td>
               </tr>
             }
@@ -48,16 +54,18 @@
       }
       @case ('categorias') {
         <h2 class="t-titulo-3 cabecera">Categorías</h2>
-        @if (resultadoCategoria(); as resultado) {
-          <app-aviso [tono]="resultado.tono">{{ resultado.texto }}</app-aviso>
-        }
         <ul class="simple">
-          @for (categoria of categoriasConTotal(); track categoria.id) {
+          @for (categoria of servicioProductos.categorias(); track categoria.id) {
             <li class="fila fila--separada">
-              <strong class="expandir">{{ categoria.nombre }}</strong>
-              <span class="atenuado">{{ categoria.total }} productos</span>
-              <button type="button" class="boton boton--discreto boton--pequeno" (click)="eliminarCategoria(categoria.id, categoria.nombre)"
-                [attr.aria-label]="'Eliminar ' + categoria.nombre">Eliminar</button>
+              @if (edicion()?.id === categoria.id) {
+                <ng-container *ngTemplateOutlet="formularioEdicion" />
+              } @else {
+                <strong class="expandir">{{ categoria.nombre }}</strong>
+                <span class="atenuado">{{ categoria.productosActivos }} productos activos</span>
+                <app-etiqueta-estado [estado]="categoria.disponible ? 'disponible' : 'agotado'" />
+                <button type="button" class="boton boton--discreto boton--pequeno" (click)="empezarEdicion('categoria', categoria.id, categoria.nombre)"
+                  [attr.aria-label]="'Renombrar ' + categoria.nombre"><app-icono nombre="lapiz" [tamano]="14" /> Renombrar</button>
+              }
             </li>
           }
         </ul>
@@ -65,8 +73,16 @@
       @case ('alergenos') {
         <h2 class="t-titulo-3 cabecera">Alérgenos</h2>
         <ul class="simple">
-          @for (alergeno of alergenos(); track alergeno) {
-            <li class="fila fila--separada"><strong>{{ alergeno }}</strong><span class="atenuado">{{ productosConAlergeno(alergeno) }} productos</span></li>
+          @for (alergeno of servicioProductos.listaAlergenos(); track alergeno.id) {
+            <li class="fila fila--separada">
+              @if (edicion()?.id === alergeno.id) {
+                <ng-container *ngTemplateOutlet="formularioEdicion" />
+              } @else {
+                <strong class="expandir">{{ alergeno.nombre }}</strong>
+                <button type="button" class="boton boton--discreto boton--pequeno" (click)="empezarEdicion('alergeno', alergeno.id, alergeno.nombre)"
+                  [attr.aria-label]="'Renombrar ' + alergeno.nombre"><app-icono nombre="lapiz" [tamano]="14" /> Renombrar</button>
+              }
+            </li>
           }
         </ul>
       }
@@ -79,7 +95,7 @@
         @if (servicioProductos.error(); as mensajeError) {
           <app-aviso tono="peligro" titulo="No se ha podido cargar la carta">{{ mensajeError }}</app-aviso>
         } @else if (servicioProductos.cargando()) {
-          <p class="atenuado">Cargando productos…</p>
+          <p class="atenuado"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando productos…</p>
         }
         <app-tarjeta-anadir titulo="Productos" enlaceAnadir="/admin/carta/nuevo" />
       }
@@ -90,11 +106,11 @@
           textoIndicativo="Nombre de la categoría…"
           (anadir)="crearCategoria($event)"
         />
+        <app-aviso tono="informacion" titulo="Agotar una categoría">
+          El barista puede agotar o reponer una categoría entera desde su pantalla de disponibilidad.
+        </app-aviso>
       }
       @case ('alergenos') {
-        @if (resultadoAlergeno(); as resultado) {
-          <app-aviso [tono]="resultado.tono">{{ resultado.texto }}</app-aviso>
-        }
         <app-tarjeta-anadir
           titulo="Alérgenos"
           etiquetaNuevo="Nuevo alérgeno"
@@ -105,3 +121,14 @@
     }
   </div>
 </div>
+
+<ng-template #formularioEdicion>
+  @if (edicion(); as enEdicion) {
+    <form class="fila expandir edicion" (submit)="$event.preventDefault(); guardarEdicion()">
+      <input class="entrada expandir" type="text" aria-label="Nuevo nombre" maxlength="60" [value]="enEdicion.nombre"
+        (input)="edicion.set({ tipo: enEdicion.tipo, id: enEdicion.id, nombre: $any($event.target).value })" (keydown.escape)="edicion.set(null)" />
+      <button type="submit" class="boton boton--primario boton--pequeno" [disabled]="!enEdicion.nombre.trim()">Guardar</button>
+      <button type="button" class="boton boton--secundario boton--pequeno" (click)="edicion.set(null)">Cancelar</button>
+    </form>
+  }
+</ng-template>

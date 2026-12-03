@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Aviso, ResultadoOperacion } from '../../components/aviso/aviso';
 import { GrupoFiltros, OpcionFiltro } from '../../components/grupo-filtros/grupo-filtros';
@@ -7,10 +8,18 @@ import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina
 import { CampoBusqueda } from '../../components/campo-busqueda/campo-busqueda';
 import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado';
 import { TarjetaAnadir } from '../../components/tarjeta-anadir/tarjeta-anadir';
-import { Alergeno } from '../../models/producto';
 import { ServicioProductos } from '../../services/servicio-productos';
+import { Producto } from '../../models/producto';
 import { PipeEuro } from '../../utils/pipe-euro';
 
+/** Categoría o alérgeno que se está renombrando en la lista. */
+interface Edicion {
+  tipo: 'categoria' | 'alergeno';
+  id: string;
+  nombre: string;
+}
+
+import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
 @Component({
   selector: 'app-pagina-gestion-carta',
   imports: [
@@ -23,6 +32,7 @@ import { PipeEuro } from '../../utils/pipe-euro';
     Icono,
     PipeEuro,
     RouterLink,
+    NgTemplateOutlet,
   ],
   templateUrl: './gestion-carta.html',
   styleUrl: './gestion-carta.css',
@@ -59,53 +69,65 @@ export class PaginaGestionCarta {
     () => this.productosFiltrados().filter((producto) => producto.estado !== 'retirado').length,
   );
 
-  protected readonly categoriasConTotal = computed(() =>
-    this.servicioProductos.categorias().map((categoria) => ({
-      ...categoria,
-      total: this.servicioProductos
-        .productos()
-        .filter((producto) => producto.categoriaId === categoria.id).length,
-    })),
-  );
+  protected readonly resultado = signal<ResultadoOperacion | null>(null);
+  private readonly notificaciones = inject(ServicioNotificaciones);
+  protected readonly edicion = signal<Edicion | null>(null);
 
-  protected readonly resultadoCategoria = signal<ResultadoOperacion | null>(null);
+  protected reactivar(producto: Producto): void {
+    this.servicioProductos.reactivar(producto.id).subscribe({
+      next: () => this.avisar('exito', `«${producto.nombre}» vuelve a estar en la carta.`),
+      error: (errorReactivando: Error) => this.avisar('peligro', errorReactivando.message),
+    });
+  }
 
   protected crearCategoria(nombre: string): void {
     this.servicioProductos.crearCategoria(nombre).subscribe({
-      next: (categoria) =>
-        this.resultadoCategoria.set({
-          tono: 'exito',
-          texto: `Categoría «${categoria.nombre}» creada.`,
-        }),
-      error: (errorCreando: Error) =>
-        this.resultadoCategoria.set({ tono: 'peligro', texto: errorCreando.message }),
+      next: (categoria) => this.avisar('exito', `Categoría «${categoria.nombre}» creada.`),
+      error: (errorCreando: Error) => this.avisar('peligro', errorCreando.message),
     });
   }
-
-  protected eliminarCategoria(id: string, nombre: string): void {
-    if (!confirm(`¿Eliminar la categoría «${nombre}»?`)) return;
-    this.servicioProductos.eliminarCategoria(id).subscribe({
-      next: () =>
-        this.resultadoCategoria.set({ tono: 'exito', texto: `Categoría «${nombre}» eliminada.` }),
-      error: (errorEliminando: Error) =>
-        this.resultadoCategoria.set({ tono: 'peligro', texto: errorEliminando.message }),
-    });
-  }
-
-  protected readonly resultadoAlergeno = signal<ResultadoOperacion | null>(null);
 
   protected crearAlergeno(nombre: string): void {
     this.servicioProductos.crearAlergeno(nombre).subscribe({
-      next: (alergeno) =>
-        this.resultadoAlergeno.set({ tono: 'exito', texto: `Alérgeno «${alergeno}» creado.` }),
-      error: (errorCreando: Error) =>
-        this.resultadoAlergeno.set({ tono: 'peligro', texto: errorCreando.message }),
+      next: (alergeno) => this.avisar('exito', `Alérgeno «${alergeno.nombre}» creado.`),
+      error: (errorCreando: Error) => this.avisar('peligro', errorCreando.message),
     });
   }
 
-  protected productosConAlergeno(alergeno: Alergeno): number {
-    return this.servicioProductos
-      .productos()
-      .filter((producto) => producto.alergenos.includes(alergeno)).length;
+  protected empezarEdicion(tipo: Edicion['tipo'], id: string, nombre: string): void {
+    this.resultado.set(null);
+    this.edicion.set({ tipo, id, nombre });
+  }
+
+  protected guardarEdicion(): void {
+    const edicion = this.edicion();
+    if (!edicion?.nombre.trim()) return;
+    const peticion =
+      edicion.tipo === 'categoria'
+        ? this.servicioProductos.renombrarCategoria(edicion.id, edicion.nombre)
+        : this.servicioProductos.renombrarAlergeno(edicion.id, edicion.nombre);
+    peticion.subscribe({
+      next: ({ nombre }) => {
+        this.edicion.set(null);
+        this.avisar('exito', `Nombre cambiado a «${nombre}».`);
+      },
+      error: (errorGuardando: Error) => this.avisar('peligro', errorGuardando.message),
+    });
+  }
+
+  protected cambiarSeccion(seccion: string): void {
+    this.seccionVisible.set(seccion);
+    this.edicion.set(null);
+    this.resultado.set(null);
+  }
+
+  /** El éxito sale como toast; los errores se quedan junto a la sección donde han ocurrido. */
+  private avisar(tono: ResultadoOperacion['tono'], texto: string): void {
+    if (tono === 'exito') {
+      this.resultado.set(null);
+      this.notificaciones.exito(texto);
+      return;
+    }
+    this.resultado.set({ tono, texto });
   }
 }

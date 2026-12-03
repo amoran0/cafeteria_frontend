@@ -1,10 +1,10 @@
-<app-cabecera-pagina titulo="Descuento y confirmación" subtitulo="Aplica la ventaja más alta disponible y confirma tu pedido.">
+<app-cabecera-pagina titulo="Descuento y confirmación" [subtitulo]="esBarista() ? 'Pedido de barra: aplica el cupón o el descuento de socio del cliente y confírmalo.' : 'Aplica la ventaja más alta disponible y confirma tu pedido.'">
   <app-etiqueta-estado tono="informacion" texto="Paso 2 de 2" />
 </app-cabecera-pagina>
 
 @if (!servicioCarrito.puedeContinuar()) {
   <app-aviso tono="advertencia" titulo="Revisa tu pedido">
-    Tu pedido está vacío o tiene productos agotados. <a routerLink="/pedido">Volver al paso 1</a>
+    Tu pedido está vacío o tiene productos agotados. <a [routerLink]="esBarista() ? '/barista/pedido' : '/pedido'">Volver al paso 1</a>
   </app-aviso>
 } @else {
   <div class="distribucion">
@@ -35,7 +35,11 @@
         @if (errorCupon(); as mensajeErrorCupon) {
           <app-aviso tono="peligro" titulo="No se puede aplicar el cupón">{{ mensajeErrorCupon }}</app-aviso>
         }
-        <p class="t-pequeno atenuado">Comprueba también el mínimo de compra y el email si el cupón es personal.</p>
+        <p class="t-pequeno atenuado">
+          {{ esBarista()
+            ? 'Los cupones personales no se pueden usar en un pedido de barra: el cliente debe pedir desde su cuenta.'
+            : 'Comprueba también el mínimo de compra y el email si el cupón es personal.' }}
+        </p>
       </section>
 
       <section class="tarjeta tarjeta--amplia pila">
@@ -109,9 +113,16 @@
         <app-aviso tono="peligro" titulo="No se ha podido confirmar el pedido">{{ mensajeErrorEnvio }}</app-aviso>
       }
       <button type="button" class="boton boton--primario" [disabled]="enviando()" (click)="confirmarPedido()">
+        @if (enviando()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        }
         {{ enviando() ? 'Confirmando…' : 'Confirmar pedido' }}
       </button>
-      <p class="t-pequeno atenuado">Al confirmar recibirás un número de turno diario y podrás seguir el estado en tiempo real.</p>
+      <p class="t-pequeno atenuado">
+        {{ esBarista()
+          ? 'Al confirmar, el pedido entra en la cola con su número de turno.'
+          : 'Al confirmar recibirás un número de turno diario y podrás seguir el estado en tiempo real.' }}
+      </p>
     </aside>
   </div>
 }

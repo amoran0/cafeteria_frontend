@@ -1,0 +1,27 @@
+<app-cabecera-pagina titulo="Nuevo pedido de barra">
+  <app-etiqueta-estado tono="informacion" texto="Paso 1 de 2" />
+</app-cabecera-pagina>
+
+<div class="tpv">
+  <app-catalogo-productos modo="barra" [productosPorPagina]="25" />
+
+  <aside class="tarjeta pedido" id="pedido-barra" aria-labelledby="pedido-barra-titulo">
+    <div class="pedido__cabecera">
+      <h2 class="t-titulo" id="pedido-barra-titulo">Pedido</h2>
+      @if (servicioCarrito.lineas().length) {
+        <span class="insignia insignia--neutro">{{ servicioCarrito.lineas().length }} / {{ maximoLineas }}</span>
+        <button type="button" class="boton boton--discreto pedido__vaciar" (click)="servicioCarrito.vaciar()">Vaciar</button>
+      }
+    </div>
+    <app-lineas-pedido compacto class="pedido__lineas" />
+    <app-resumen-pedido />
+  </aside>
+</div>
+
+<!-- Móvil y tablet en vertical: el pedido queda debajo del catálogo; esta barra lleva a él -->
+@if (servicioCarrito.unidades()) {
+  <a class="barra-movil boton boton--primario" href="#pedido-barra">
+    <app-icono nombre="bolsa-compra" />
+    {{ servicioCarrito.unidades() }} {{ servicioCarrito.unidades() === 1 ? 'producto' : 'productos' }} · {{ servicioCarrito.subtotal() | euro }}
+  </a>
+}

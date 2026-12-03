@@ -10,6 +10,8 @@ import { ServicioPedidos } from '../../services/servicio-pedidos';
 import { PipeEuro } from '../../utils/pipe-euro';
 import { formatearDescuento } from '../../utils/formato';
 
+import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
+
 @Component({
   selector: 'app-pagina-confirmacion-pedido',
   imports: [CabeceraPagina, Aviso, Icono, EtiquetaEstado, PipeEuro, RouterLink],
@@ -22,8 +24,11 @@ export class PaginaConfirmacionPedido {
   private readonly servicioPedidos = inject(ServicioPedidos);
   private readonly autenticacion = inject(ServicioAutenticacion);
   private readonly enrutador = inject(Router);
+  private readonly notificaciones = inject(ServicioNotificaciones);
 
   protected readonly formatearDescuento = formatearDescuento;
+  /** El barista confirma un pedido de barra: sin cliente, así que no le valen cupones personales. */
+  protected readonly esBarista = computed(() => this.autenticacion.rol() === 'barista');
 
   protected readonly codigoCuponEscrito = signal(this.servicioCarrito.codigoCupon() ?? '');
   private readonly errorAlAplicarCupon = signal<string | null>(null);
@@ -75,7 +80,11 @@ export class PaginaConfirmacionPedido {
     this.enviando.set(true);
     this.errorEnvio.set(null);
     this.servicioPedidos.confirmar().subscribe({
-      next: () => this.enrutador.navigateByUrl('/historial-pedidos'),
+      // El barista vuelve a su pantalla de pedido, ya vacía, para atender al siguiente cliente
+      next: (pedido) => {
+        this.notificaciones.exito(`Número de turno: ${pedido.turno}.`, 'Pedido confirmado');
+        this.enrutador.navigateByUrl(this.esBarista() ? '/barista/pedido' : '/historial-pedidos');
+      },
       error: (errorConfirmando: Error) => {
         this.errorEnvio.set(errorConfirmando.message);
         this.enviando.set(false);

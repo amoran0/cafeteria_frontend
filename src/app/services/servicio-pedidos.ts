@@ -63,6 +63,7 @@ export class ServicioPedidos {
     });
   }
 
+  /** `GET /pedidos`: el cliente recibe solo los suyos; barista y admin, los de hoy. */
   cargar(): void {
     const usuario = this.autenticacion.usuario();
     if (!usuario) {
@@ -71,8 +72,11 @@ export class ServicioPedidos {
       return;
     }
     this.cargando.set(true);
+    // El tablero de barra solo necesita los pedidos de hoy: el filtro de fecha viaja en la URL.
+    const desde = usuario.rol === 'cliente' ? undefined : fechaHoyIso();
     this.api
       .obtener<PaginaApi<PedidoApi>>('/pedidos', {
+        desde,
         sort: 'fecha,desc',
         size: TAMANO_LISTADO_PEDIDOS,
       })
@@ -90,16 +94,39 @@ export class ServicioPedidos {
       });
   }
 
-  buscarMisPedidos(pagina: number, tamanoPagina: number): Observable<PaginaResultados<Pedido>> {
+  /** Página del historial; `estado` se envía como filtro de la API (endpoint 11). */
+  buscarMisPedidos(
+    pagina: number,
+    tamanoPagina: number,
+    estado?: EstadoPedido,
+  ): Observable<PaginaResultados<Pedido>> {
     if (this.autenticacion.rol() !== 'cliente')
       return throwError(() => new Error('Inicia sesión como cliente para ver tus pedidos.'));
     return this.api
       .obtener<PaginaApi<PedidoApi>>('/pedidos', {
+        estado: estado && estadoPedidoAApi(estado),
         page: pagina,
         size: tamanoPagina,
         sort: 'fecha,desc',
       })
       .pipe(map((paginaApi) => mapearPagina(paginaApi, mapearPedido)));
+  }
+
+  /**
+   * Refresca un pedido con `GET /pedidos/{id}` (seguimiento del turno).
+   * Si ha cambiado de estado, avisa a las vistas con `ultimaActualizacion`.
+   */
+  actualizarPedido(id: string): Observable<Pedido> {
+    return this.api.obtener<PedidoApi>(`/pedidos/${id}`).pipe(
+      map(mapearPedido),
+      tap((pedidoRecibido) => {
+        const anterior = this.todosLosPedidos().find((pedido) => pedido.id === id);
+        this.todosLosPedidos.update((pedidos) =>
+          pedidos.map((pedido) => (pedido.id === id ? pedidoRecibido : pedido)),
+        );
+        if (anterior?.estado !== pedidoRecibido.estado) this.ultimaActualizacion.set(new Date());
+      }),
+    );
   }
 
   siguienteEstado(estado: EstadoPedido): EstadoPedido | null {
@@ -127,14 +154,18 @@ export class ServicioPedidos {
     return estadoSiguiente ? this.cambiarEstado(id, estadoSiguiente) : null;
   }
 
+  /** RN-08: solo se cancela un pedido pendiente; la API devuelve el uso al cupón. */
   cancelar(id: string): Observable<Pedido> {
     return this.cambiarEstado(id, 'cancelado');
   }
 
-  /** Precios, descuento, IVA y turno los calcula el servidor. */
+  /**
+   * Precios, descuento, IVA y turno los calcula el servidor.
+   * El cliente pide para sí mismo; el barista crea un pedido de barra (la API no recibe `clienteId`).
+   */
   confirmar(): Observable<Pedido> {
-    if (this.autenticacion.rol() !== 'cliente')
-      return throwError(() => new Error('Inicia sesión como cliente para hacer un pedido.'));
+    if (!this.autenticacion.puedePedir())
+      return throwError(() => new Error('Inicia sesión como cliente o barista para hacer un pedido.'));
     const cuerpo: PedidoPeticionApi = {
       lineas: this.servicioCarrito.validas().map((linea) => linea.aLineaDePedido()),
       codigoCupon: this.servicioCarrito.codigoCupon(),

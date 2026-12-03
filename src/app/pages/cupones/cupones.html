@@ -18,8 +18,8 @@
       </div>
       <app-grupo-filtros [opciones]="opcionesVigencia" [(valor)]="filtroVigencia" etiqueta="Vigencia" />
     </div>
-    @if (resultadoEliminacion(); as resultado) {
-      <app-aviso [tono]="resultado.tono">{{ resultado.texto }}</app-aviso>
+    @if (servicioCupones.error(); as errorCarga) {
+      <app-aviso tono="peligro">{{ errorCarga }}</app-aviso>
     }
     <ul class="cupones">
       @for (cupon of cuponesFiltrados(); track cupon.id) {
@@ -36,10 +36,6 @@
             <app-etiqueta-estado [estado]="servicioCupones.estado(cupon)" [texto]="servicioCupones.estado(cupon) === 'agotado' ? 'Usos agotados' : undefined"
               [tono]="servicioCupones.estado(cupon) === 'agotado' ? 'peligro' : undefined" />
           </div>
-          <div class="fila cupon__acciones">
-            <button type="button" class="boton boton--discreto boton--pequeno" (click)="editarCupon(cupon)" [attr.aria-label]="'Editar ' + cupon.codigo">Editar</button>
-            <button type="button" class="boton boton--discreto boton--pequeno" (click)="eliminarCupon(cupon)" [attr.aria-label]="'Eliminar ' + cupon.codigo">Eliminar</button>
-          </div>
         </li>
       } @empty {
         <li class="atenuado">No hay cupones con ese filtro.</li>
@@ -48,16 +44,11 @@
   </section>
 
   <form id="nuevo-cupon" class="tarjeta tarjeta--amplia pila nuevo" [formGroup]="formulario" (ngSubmit)="guardarCupon()" novalidate>
-    <div class="fila fila--separada">
-      <h2 class="t-titulo-3">{{ codigoEnEdicion() ? 'Editar ' + codigoEnEdicion() : 'Nuevo cupón' }}</h2>
-      @if (codigoEnEdicion()) {
-        <button type="button" class="boton boton--secundario boton--pequeno" (click)="empezarCuponNuevo()">Cancelar</button>
-      }
-    </div>
+    <h2 class="t-titulo-3">Nuevo cupón</h2>
 
     <label class="campo">
       <span class="t-etiqueta">Código</span>
-      <input class="entrada" formControlName="codigo" placeholder="TARDES15" [readonly]="!!codigoEnEdicion()" [class.es-invalido]="campoInvalido('codigo')" [attr.aria-invalid]="!!(campoInvalido('codigo'))" autocomplete="off" />
+      <input class="entrada" formControlName="codigo" placeholder="TARDES15" [class.es-invalido]="campoInvalido('codigo')" [attr.aria-invalid]="!!(campoInvalido('codigo'))" autocomplete="off" />
       @if (campoInvalido('codigo')) {
         <span class="error-campo">De 4 a 16 letras o números, sin espacios.</span>
       }
@@ -103,19 +94,10 @@
       </select>
     </label>
 
-    <div class="rejilla-formulario columnas-2">
-      <label class="campo">
-        <span class="t-etiqueta">Mínimo compra (€)</span>
-        <input class="entrada" type="number" min="0" step="0.5" formControlName="minimoCompra" />
-      </label>
-      <label class="campo">
-        <span class="t-etiqueta">Estado</span>
-        <select class="selector" formControlName="activo">
-          <option [ngValue]="true">Activo</option>
-          <option [ngValue]="false">Inactivo</option>
-        </select>
-      </label>
-    </div>
+    <label class="campo">
+      <span class="t-etiqueta">Mínimo compra (€)</span>
+      <input class="entrada" type="number" min="0" step="0.5" formControlName="minimoCompra" />
+    </label>
 
     <label class="campo">
       <span class="t-etiqueta">Email personal {{ formulario.controls.destinatario.value === 'personal' ? '' : '(opcional)' }}</span>
@@ -128,8 +110,6 @@
 
     @if (error(); as mensajeError) {
       <app-aviso tono="peligro">{{ mensajeError }}</app-aviso>
-    } @else if (mensaje(); as mensajeExito) {
-      <app-aviso tono="exito" titulo="Cupón guardado">{{ mensajeExito }}</app-aviso>
     } @else if (formularioValido()) {
       <app-aviso tono="informacion" titulo="Validación correcta">Código y fechas válidas.</app-aviso>
     }

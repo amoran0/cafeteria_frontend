@@ -1,0 +1,71 @@
+// Solo las piezas de Bootstrap que se usan, sin reboot ni rejilla, para no pisar el diseño propio de styles.css:
+// - transiciones (fade) y spinners: carga, cambio de página y entrada de la imagen de la carta
+// - toasts: avisos de éxito (componente notificaciones)
+// - modal + close: confirmar acciones destructivas (componente dialogo-confirmacion)
+// - progress: seguimiento del pedido activo del cliente
+// No se usa el JavaScript de Bootstrap: Angular pone y quita las clases (.show) según sus señales.
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/progress';
+
+// Variables CSS de Bootstrap → paleta de la cafetería (las --color-* están en styles.css)
+:root {
+  --bs-body-font-family: var(--fuente-sans);
+  --bs-body-color: var(--color-texto);
+  --bs-body-bg: var(--color-superficie);
+  --bs-border-color: var(--color-borde);
+  --bs-border-color-translucent: var(--color-borde);
+}
+
+.toast {
+  --bs-toast-bg: var(--color-superficie);
+  --bs-toast-color: var(--color-texto);
+  --bs-toast-header-bg: transparent;
+  --bs-toast-header-color: var(--color-texto);
+  --bs-toast-border-radius: var(--radio-boton);
+  --bs-toast-box-shadow: var(--sombra-flotante);
+  --bs-toast-font-size: 14px;
+}
+
+.modal {
+  --bs-modal-bg: var(--color-superficie);
+  --bs-modal-color: var(--color-texto);
+  --bs-modal-border-radius: var(--radio-tarjeta);
+  --bs-modal-inner-border-radius: var(--radio-tarjeta);
+  --bs-modal-border-color: var(--color-borde);
+  --bs-modal-header-border-color: transparent;
+  --bs-modal-footer-border-color: transparent;
+  --bs-modal-padding: 4px 24px;
+  --bs-modal-header-padding: 20px 24px 8px;
+}
+.modal-backdrop {
+  --bs-backdrop-bg: var(--color-barra-lateral);
+  --bs-backdrop-opacity: 0.45;
+}
+
+.progress {
+  --bs-progress-height: 6px;
+  --bs-progress-bg: var(--color-arena);
+  --bs-progress-bar-bg: var(--color-primario);
+  --bs-progress-border-radius: var(--radio-pildora);
+}
+
+// Entrada desde abajo (imagen grande de la carta). Misma técnica que el modal de Bootstrap
+// (.modal.fade .modal-dialog): parte desplazada hacia abajo y sube al añadir .show.
+// El mixin transition() de Bootstrap la desactiva si el sistema pide reducir el movimiento.
+.fade.desde-abajo {
+  @include transition(opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1));
+  transform: translateY(60px);
+}
+.fade.desde-abajo.show {
+  transform: none;
+}

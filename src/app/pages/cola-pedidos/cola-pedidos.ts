@@ -6,7 +6,9 @@ import { Icono } from '../../components/icono/icono';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
 import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado';
-import { FLUJO_PEDIDO, Pedido } from '../../models/pedido';
+import { DialogoConfirmacion } from '../../components/dialogo-confirmacion/dialogo-confirmacion';
+import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
+import { ETIQUETA_ESTADO, FLUJO_PEDIDO, Pedido } from '../../models/pedido';
 import { ServicioPedidos } from '../../services/servicio-pedidos';
 import { formatearEspera, formatearEuros, formatearHora, minutosDesde, resumenLineas } from '../../utils/formato';
 
@@ -15,7 +17,7 @@ export const SEGUNDOS_ENTRE_ACTUALIZACIONES = 15;
 
 @Component({
   selector: 'app-pagina-cola-pedidos',
-  imports: [CabeceraPagina, TarjetaIndicador, Aviso, Icono, EtiquetaEstado],
+  imports: [CabeceraPagina, TarjetaIndicador, Aviso, Icono, EtiquetaEstado, DialogoConfirmacion],
   templateUrl: './cola-pedidos.html',
   styleUrl: './cola-pedidos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +34,9 @@ export class PaginaColaPedidos {
 
   private readonly instanteActual = signal(Date.now());
   protected readonly errorAccion = signal<string | null>(null);
+  private readonly notificaciones = inject(ServicioNotificaciones);
+  /** Pedido para el que se ha abierto la ventana de confirmación de cancelar. */
+  protected readonly pedidoACancelar = signal<Pedido | null>(null);
 
   constructor() {
     interval(1000)
@@ -66,15 +71,24 @@ export class PaginaColaPedidos {
   protected avanzarEstado(pedido: Pedido): void {
     this.errorAccion.set(null);
     this.servicioPedidos.avanzar(pedido.id)?.subscribe({
+      next: (pedidoActualizado) =>
+        this.notificaciones.exito(
+          `${pedido.turno} pasa a «${ETIQUETA_ESTADO[pedidoActualizado.estado]}».`,
+          'Pedido actualizado',
+        ),
       error: (errorAvance: Error) =>
         this.errorAccion.set(`No se ha podido actualizar ${pedido.turno}: ${errorAvance.message}`),
     });
   }
 
-  protected cancelarPedido(pedido: Pedido): void {
-    if (!confirm(`¿Cancelar el pedido ${pedido.turno}?`)) return;
+  /** Se llama al confirmar en la ventana de diálogo. */
+  protected cancelarPedido(): void {
+    const pedido = this.pedidoACancelar();
+    if (!pedido) return;
+    this.pedidoACancelar.set(null);
     this.errorAccion.set(null);
     this.servicioPedidos.cancelar(pedido.id).subscribe({
+      next: () => this.notificaciones.exito(`${pedido.turno} se ha cancelado.`, 'Pedido cancelado'),
       error: (errorCancelacion: Error) =>
         this.errorAccion.set(
           `No se ha podido cancelar ${pedido.turno}: ${errorCancelacion.message}`,

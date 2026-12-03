@@ -26,11 +26,19 @@
       }
     }
 
-    <ol class="progreso" aria-label="Estado del pedido">
+    @let pasoActual = indicePasoActual(pedidoActivo);
+    @let porcentaje = ((pasoActual + 1) / flujoEstados.length) * 100;
+    <!-- Barra de progreso de Bootstrap: avanza sola con el refresco periódico del pedido -->
+    <div class="progress" role="progressbar" aria-label="Progreso del pedido"
+      [attr.aria-valuenow]="porcentaje" aria-valuemin="0" aria-valuemax="100"
+      [attr.aria-valuetext]="etiquetaPorEstado[flujoEstados[pasoActual]]">
+      <div class="progress-bar" [class.progress-bar-striped]="pedidoActivo.estado !== 'listo'" [class.progress-bar-animated]="pedidoActivo.estado !== 'listo'"
+        [style.width.%]="porcentaje"></div>
+    </div>
+    <ol class="progreso" aria-label="Pasos del pedido">
       @for (estado of flujoEstados; track estado; let indice = $index) {
-        <li [class.esta-completado]="indice <= indicePasoActual(pedidoActivo)" [class.es-actual]="indice === indicePasoActual(pedidoActivo)"
-          [attr.aria-current]="indice === indicePasoActual(pedidoActivo) ? 'step' : null">
-          <span class="progreso__barra"></span>
+        <li [class.esta-completado]="indice <= pasoActual" [class.es-actual]="indice === pasoActual"
+          [attr.aria-current]="indice === pasoActual ? 'step' : null">
           <span class="t-etiqueta">{{ etiquetaPorEstado[estado] }}</span>
         </li>
       }
@@ -62,11 +70,14 @@
   </article>
 }
 
-<h2 class="solo-lector-pantalla">Historial</h2>
+<div class="filtro-historial">
+  <h2 class="t-titulo-3">Historial</h2>
+  <app-grupo-filtros [opciones]="opcionesEstado" [valor]="filtroEstado()" (valorChange)="cambiarFiltroEstado($event)" etiqueta="Estado" />
+</div>
 @if (errorHistorial(); as mensajeErrorHistorial) {
   <app-aviso tono="peligro" titulo="No se ha podido cargar el historial">{{ mensajeErrorHistorial }}</app-aviso>
 } @else if (cargandoHistorial() && !resultadoHistorial()) {
-  <p class="atenuado">Cargando el historial…</p>
+  <p class="atenuado"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando el historial…</p>
 }
 <ul class="historial">
   @for (pedidoAnterior of historial(); track pedidoAnterior.id) {

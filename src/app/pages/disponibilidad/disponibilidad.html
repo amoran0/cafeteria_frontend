@@ -21,7 +21,7 @@
 @if (categoriaSeleccionada()) {
   <div class="accion-masiva">
     <div>
-      <strong class="t-etiqueta accion-masiva__titulo">{{ servicioProductos.nombreCategoria(categoriaSeleccionada()) }} · {{ productosEditables().length }} productos</strong>
+      <strong class="t-etiqueta accion-masiva__titulo">{{ servicioProductos.nombreCategoria(categoriaSeleccionada()) }} · {{ productosDeCategoria().length }} productos</strong>
       <p class="t-pequeno">{{ cambioMasivoPorConfirmar() ? 'Pulsa de nuevo para confirmar el cambio masivo.' : 'Confirma el alcance antes de aplicar.' }}</p>
     </div>
     <div class="fila">

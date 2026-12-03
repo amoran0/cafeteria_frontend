@@ -26,7 +26,3 @@ export function desglosarIva(totalConIva: number, tipoIva = TIPO_IVA) {
 export function calcularTotal(subtotal: number, descuento: DescuentoAplicado | null): number {
   return redondear(Math.max(0, subtotal - (descuento?.importe ?? 0)));
 }
-
-export function porcentaje(parte: number, total: number): number {
-  return total ? Math.round((parte / total) * 1000) / 10 : 0;
-}

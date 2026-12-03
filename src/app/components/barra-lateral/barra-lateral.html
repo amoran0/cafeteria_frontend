@@ -8,7 +8,7 @@
   <div class="rol">
     <app-icono [nombre]="configuracionRol().icono" [tamano]="18" [grosor]="1.5" />
     <div class="rol__texto">
-      <span>{{ autenticacion.usuario()?.nombre ?? configuracionRol().etiqueta }}</span>
+      <span class="rol__nombre" [title]="autenticacion.usuario()?.nombre ?? ''">{{ autenticacion.usuario()?.nombre ?? configuracionRol().etiqueta }}</span>
       @if (autenticacion.usuario()) {
         <span class="rol__detalle">{{ configuracionRol().etiqueta }}</span>
       }
@@ -27,7 +27,7 @@
       <li>
         <a class="menu__elemento" [routerLink]="opcionMenu.ruta" routerLinkActive="esta-activo" ariaCurrentWhenActive="page">
           {{ opcionMenu.texto }}
-          @if (opcionMenu.ruta === '/pedido' && servicioCarrito.unidades()) { ({{ servicioCarrito.unidades() }}) }
+          @if ((opcionMenu.ruta === '/pedido' || opcionMenu.ruta === '/barista/pedido') && servicioCarrito.unidades()) { ({{ servicioCarrito.unidades() }}) }
         </a>
       </li>
     }
