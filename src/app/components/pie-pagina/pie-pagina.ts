@@ -19,7 +19,7 @@ import { Icono } from '../icono/icono';
         <a class="pie__elemento" [href]="'tel:' + negocio.telefono.replaceAll(' ', '')">
           <app-icono nombre="telefono" [tamano]="16" [grosor]="1.5" class="pie__icono" />{{ negocio.telefono }}
         </a>
-        <span class="pie__elemento" [title]="negocio.direccion">
+        <span class="pie__elemento" [title]="negocio.ubicacion">
           <app-icono nombre="ubicacion" [tamano]="16" [grosor]="1.5" class="pie__icono" />{{ negocio.ciudad }}
         </span>
       </address>

@@ -51,10 +51,11 @@ export type ModoTarjetaProducto = 'normal' | 'barra';
             <h3 class="t-titulo">{{ producto().nombre }}</h3>
             <span class="precio">{{ producto().precio | euro }}</span>
           </div>
-          <div class="tarjeta-producto__datos">
-            <app-etiqueta-estado [estado]="producto().estado" />
-            <span class="t-leyenda atenuado">{{ nombreCategoria() }}</span>
-          </div>
+          @if (producto().estado !== 'disponible') {
+            <div class="tarjeta-producto__datos">
+              <app-etiqueta-estado [estado]="producto().estado" />
+            </div>
+          }
         </div>
       </a>
       @if (autenticacion.puedePedir() && producto().estado === 'disponible') {
@@ -135,7 +136,6 @@ export type ModoTarjetaProducto = 'normal' | 'barra';
 })
 export class TarjetaProducto {
   readonly producto = input.required<Producto>();
-  readonly nombreCategoria = input('');
   readonly modo = input<ModoTarjetaProducto>('normal');
   protected readonly autenticacion = inject(ServicioAutenticacion);
   protected readonly servicioCarrito = inject(ServicioCarrito);

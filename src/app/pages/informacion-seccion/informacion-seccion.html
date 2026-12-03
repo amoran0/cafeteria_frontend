@@ -30,15 +30,19 @@
           <dt class="t-etiqueta">Email</dt><dd>{{ usuario.email }}</dd>
           <dt class="t-etiqueta">Socio FitZone</dt><dd>{{ usuario.dniSocio ? 'Sí · DNI ' + usuario.dniSocio : 'No' }}</dd>
         </dl>
-        <!-- TODO: botones sin funcionalidad todavía -->
         <div class="fila fila--envolver acciones-perfil">
+          <!-- TODO: botón sin funcionalidad todavía -->
           <button type="button" class="boton boton--primario">
             <app-icono nombre="tarjeta-identidad" /> Añadir beneficio FitZone
           </button>
-          <button type="button" class="boton boton--secundario">
-            <app-icono nombre="vale" /> Ver cupones usados
+          <button type="button" class="boton boton--secundario" [attr.aria-expanded]="verCupones()" (click)="verCupones.set(!verCupones())">
+            <app-icono nombre="vale" /> {{ verCupones() ? 'Ocultar mis cupones' : 'Ver mis cupones' }}
           </button>
         </div>
+        <!-- Se crea al pulsar el botón, así la petición solo se hace cuando el cliente quiere verlos -->
+        @if (verCupones()) {
+          <app-mis-cupones />
+        }
       </div>
     }
   }

@@ -69,7 +69,7 @@ export class BarraLateral {
   protected readonly servicioCarrito = inject(ServicioCarrito);
 
   protected readonly negocio = NEGOCIO;
-  protected readonly localAbierto = estaAbierto();
+  protected readonly abierto = estaAbierto();
   protected readonly configuracionRol = computed(
     () => CONFIGURACION_POR_ROL[this.autenticacion.rol()],
   );

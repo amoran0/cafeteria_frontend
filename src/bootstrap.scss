@@ -1,9 +1,4 @@
-// Solo las piezas de Bootstrap que se usan, sin reboot ni rejilla, para no pisar el diseño propio de styles.css:
-// - transiciones (fade) y spinners: carga, cambio de página y entrada de la imagen de la carta
-// - toasts: avisos de éxito (componente notificaciones)
-// - modal + close: confirmar acciones destructivas (componente dialogo-confirmacion)
-// - progress: seguimiento del pedido activo del cliente
-// No se usa el JavaScript de Bootstrap: Angular pone y quita las clases (.show) según sus señales.
+
 @import 'bootstrap/scss/functions';
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';

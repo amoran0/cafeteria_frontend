@@ -63,7 +63,7 @@
   >
     @for (producto of resultado()!.content; track producto.id) {
       <li>
-        <app-tarjeta-producto [producto]="producto" [modo]="modo()" [nombreCategoria]="servicioProductos.nombreCategoria(producto.categoriaId)" />
+        <app-tarjeta-producto [producto]="producto" [modo]="modo()" />
       </li>
     }
   </ul>

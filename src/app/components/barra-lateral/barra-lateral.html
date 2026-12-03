@@ -33,11 +33,11 @@
     }
   </ul>
 
-  <div class="local">
-    <span class="t-etiqueta local__etiqueta">Local</span>
-    <strong>{{ negocio.local }}</strong>
-    <span class="local__estado" [class.esta-cerrado]="!localAbierto">
-      {{ localAbierto ? 'Abierto · hasta ' + negocio.apertura.hasta : 'Cerrado · abre a las ' + negocio.apertura.desde }}
+  <div class="ubicacion">
+    <span class="t-etiqueta ubicacion__etiqueta">Ubicación</span>
+    <strong>{{ negocio.ubicacion }}</strong>
+    <span class="ubicacion__estado" [class.esta-cerrado]="!abierto">
+      {{ abierto ? 'Abierto · hasta ' + negocio.apertura.hasta : 'Cerrado · abre a las ' + negocio.apertura.desde }}
     </span>
   </div>
 

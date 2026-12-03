@@ -43,6 +43,13 @@ export class ServicioCupones {
     });
   }
 
+  /** `GET /cupones/mios`: cupones personales del cliente y los públicos que ha usado (la API saca su email del token). */
+  misCupones(): Observable<Cupon[]> {
+    return this.api
+      .obtener<CuponApi[]>('/cupones/mios')
+      .pipe(map((cuponesRecibidos) => cuponesRecibidos.map(mapearCupon)));
+  }
+
   /** RN-06 lo comprueba el servidor; si no es válido, el error lleva el motivo. */
   validar(codigo: string, subtotal: number, email?: string | null): Observable<ValidacionCuponApi> {
     const cuerpo: ValidacionCuponPeticionApi = {

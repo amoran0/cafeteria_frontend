@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Aviso } from '../../components/aviso/aviso';
+import { MisCupones } from '../../components/mis-cupones/mis-cupones';
 import { Icono } from '../../components/icono/icono';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
@@ -23,7 +24,7 @@ const TITULO_Y_SUBTITULO_POR_SECCION: Record<Seccion, [titulo: string, subtitulo
  */
 @Component({
   selector: 'app-pagina-informacion-seccion',
-  imports: [CabeceraPagina, Aviso, TarjetaIndicador, RouterLink, Icono],
+  imports: [CabeceraPagina, Aviso, TarjetaIndicador, RouterLink, Icono, MisCupones],
   templateUrl: './informacion-seccion.html',
   styles: `
     .pasos {
@@ -75,6 +76,8 @@ export class PaginaInformacionSeccion {
   protected readonly servicioProductos = inject(ServicioProductos);
 
   protected readonly textos = computed(() => TITULO_Y_SUBTITULO_POR_SECCION[this.seccion()]);
+  /** Perfil: muestra u oculta la lista de cupones del cliente. */
+  protected readonly verCupones = signal(false);
   protected readonly productosAgotados = computed(
     () =>
       this.servicioProductos.productos().filter((producto) => producto.estado === 'agotado').length,
