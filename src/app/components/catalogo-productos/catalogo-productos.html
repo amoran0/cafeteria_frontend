@@ -46,7 +46,7 @@
   <strong>{{ resultado()?.totalElements ?? 0 }} productos</strong>
   @if (resultado(); as paginaResultados) {
     @if (paginaResultados.totalPages > 1) {
-      <span class="t-pequeno atenuado">Página {{ paginaResultados.number + 1 }} de {{ paginaResultados.totalPages }}</span>
+      <span class="t-pequeno atenuado">Página {{ paginaActual() + 1 }} de {{ paginaResultados.totalPages }}</span>
     }
   }
 </div>
@@ -70,7 +70,7 @@
     }
   </ul>
   <div class="final">
-    <app-paginador [paginaActual]="resultado()!.number" [totalPaginas]="resultado()!.totalPages" (cambiarPagina)="irAPagina($event)" />
+    <app-paginador [paginaActual]="paginaActual()" [totalPaginas]="resultado()!.totalPages" (cambiarPagina)="irAPagina($event)" />
   </div>
 } @else {
   <div class="vacio tarjeta">

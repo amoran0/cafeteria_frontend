@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, map, of, switchMap, tap } from 'rxjs';
+import { catchError, debounce, map, of, switchMap, tap, timer } from 'rxjs';
 import { GrupoFiltros, OpcionFiltro } from '../grupo-filtros/grupo-filtros';
 import { Icono } from '../icono/icono';
 import { ModoTarjetaProducto, TarjetaProducto } from '../tarjeta-producto/tarjeta-producto';
@@ -100,6 +100,8 @@ export class CatalogoProductos {
     });
 
     // Cada cambio de filtros o de página pide la carta a la API; switchMap descarta respuestas viejas.
+    // Solo se espera cuando cambian los filtros (mientras se escribe); un cambio de página se pide al momento.
+    let filtrosAnteriores: FiltrosCarta | null = null;
     toObservable(
       computed(() => ({
         filtros: this.filtros(),
@@ -109,7 +111,11 @@ export class CatalogoProductos {
       })),
     )
       .pipe(
-        debounceTime(250),
+        debounce(({ filtros }) => {
+          const cambianFiltros = filtros !== filtrosAnteriores;
+          filtrosAnteriores = filtros;
+          return cambianFiltros ? timer(250) : of(0);
+        }),
         tap(() => {
           this.cargando.set(true);
           this.error.set(null);

@@ -67,6 +67,10 @@ import { Icono } from '../icono/icono';
         background: var(--color-arena);
       }
     }
+    /* En táctil no hay hover: el toque se marca mientras se pulsa */
+    .chip:active:not(:disabled):not(.esta-activo) {
+      background: var(--color-arena);
+    }
     .chip.esta-activo {
       background: var(--color-barra-lateral);
       color: var(--color-acento);
