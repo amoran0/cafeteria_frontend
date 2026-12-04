@@ -13,7 +13,7 @@ import { ServicioPedidos } from '../../services/servicio-pedidos';
 import { formatearEspera, formatearEuros, formatearHora, minutosDesde, resumenLineas } from '../../utils/formato';
 
 const MINUTOS_ESPERA_ALTA = 8;
-export const SEGUNDOS_ENTRE_ACTUALIZACIONES = 15;
+const SEGUNDOS_ENTRE_ACTUALIZACIONES = 15;
 
 @Component({
   selector: 'app-pagina-cola-pedidos',

@@ -15,6 +15,18 @@
   </div>
 }
 
+@if (serieVentas().length) {
+  <section class="tarjeta tarjeta--amplia pila grafica-ventas">
+    <div class="tarjeta__cabecera">
+      <div>
+        <h2 class="t-titulo-3">Ventas de los últimos 7 días</h2>
+        <p class="t-pequeno atenuado">Hasta el {{ formatearFecha(diaSeleccionado()) }} · solo pedidos entregados</p>
+      </div>
+    </div>
+    <app-grafica-ventas [serie]="serieVentas()" [seleccionada]="diaSeleccionado()" titulo="Ventas de los últimos 7 días" />
+  </section>
+}
+
 <div class="distribucion">
   <section class="tarjeta tarjeta--amplia pila">
     <div class="tarjeta__cabecera">
@@ -24,7 +36,7 @@
     <form class="filtro" (submit)="$event.preventDefault(); aplicarDia(campoDia.value)">
       <label class="campo expandir">
         <span class="t-etiqueta">Día</span>
-        <input #campoDia class="entrada" type="date" [value]="diaSeleccionado()" [max]="diaSeleccionado()" />
+        <input #campoDia class="entrada" type="date" [value]="diaSeleccionado()" [max]="hoy" />
       </label>
       <button class="boton boton--primario" type="submit">Aplicar</button>
     </form>

@@ -31,7 +31,7 @@ export function mapearPagina<A, B>(pagina: PaginaApi<A>, mapear: (dto: A) => B):
 }
 
 /** `activa=false` → retirado (baja lógica) · `disponible=false` → agotado. */
-export function estadoDeProducto(dto: Pick<ProductoApi, 'activa' | 'disponible'>): EstadoProducto {
+function estadoDeProducto(dto: Pick<ProductoApi, 'activa' | 'disponible'>): EstadoProducto {
   if (!dto.activa) return 'retirado';
   return dto.disponible ? 'disponible' : 'agotado';
 }
@@ -120,7 +120,7 @@ export function estadoPedidoAApi(estado: EstadoPedido): EstadoPedidoApi {
   return estado.toUpperCase() as EstadoPedidoApi;
 }
 
-export function estadoPedidoDeApi(estado: EstadoPedidoApi): EstadoPedido {
+function estadoPedidoDeApi(estado: EstadoPedidoApi): EstadoPedido {
   return estado.toLowerCase() as EstadoPedido;
 }
 

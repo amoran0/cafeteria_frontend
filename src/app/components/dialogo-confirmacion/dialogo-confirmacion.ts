@@ -57,7 +57,6 @@ export class DialogoConfirmacion {
   readonly textoAceptar = input('Confirmar');
   readonly textoVolver = input('Volver');
 
-  /** El usuario confirma la acción. */
   readonly aceptar = output<void>();
   /** El usuario cierra sin confirmar (botón, Esc o clic en el fondo). */
   readonly cerrar = output<void>();

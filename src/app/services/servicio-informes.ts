@@ -1,13 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map } from 'rxjs';
 import { ProductoTopApi, VentasDiaApi } from '../models/api';
-import { MetricasDia, RankingProducto } from '../models/informe';
+import { InformeDia, RankingProducto } from '../models/informe';
 import { ServicioApi } from './servicio-api';
 import { ServicioProductos } from './servicio-productos';
 import { fechaHoyIso } from '../utils/formato';
 import { redondear } from '../utils/calculos';
 
 const LIMITE_RANKING = 10;
+/** Días que muestra la gráfica de ventas, contando el elegido. */
+const DIAS_SERIE = 7;
 
 /** Los informes solo cuentan pedidos ENTREGADO (RN-10). */
 @Injectable({ providedIn: 'root' })
@@ -15,28 +17,37 @@ export class ServicioInformes {
   private readonly api = inject(ServicioApi);
   private readonly servicioProductos = inject(ServicioProductos);
 
-  /** Pide también el día anterior para calcular la variación. */
-  metricas(fecha: string): Observable<MetricasDia> {
+  /**
+   * La API solo da las ventas de un día, así que se piden los últimos días uno a uno.
+   * Con esa serie salen también las variaciones respecto al día anterior.
+   */
+  informeDia(fecha: string): Observable<InformeDia> {
     const dia = new Date(fecha + 'T12:00');
-    const ayer = fechaHoyIso(new Date(dia.getTime() - 86400000));
-    return forkJoin({
-      hoy: this.api.obtener<VentasDiaApi>('/informes/ventas-dia', { fecha }),
-      ayer: this.api.obtener<VentasDiaApi>('/informes/ventas-dia', { fecha: ayer }),
-    }).pipe(
-      map(({ hoy, ayer: diaAnterior }) => {
+    const fechas = Array.from({ length: DIAS_SERIE }, (_, indice) =>
+      fechaHoyIso(new Date(dia.getTime() - (DIAS_SERIE - 1 - indice) * 86400000)),
+    );
+    return forkJoin(
+      fechas.map((fechaSerie) => this.api.obtener<VentasDiaApi>('/informes/ventas-dia', { fecha: fechaSerie })),
+    ).pipe(
+      map((ventas) => {
+        const hoy = ventas[ventas.length - 1];
+        const diaAnterior = ventas[ventas.length - 2];
         const ticketMedio = hoy.numeroPedidos ? redondear(hoy.total / hoy.numeroPedidos) : 0;
         const ticketAnterior = diaAnterior.numeroPedidos
           ? redondear(diaAnterior.total / diaAnterior.numeroPedidos)
           : 0;
         return {
-          fecha,
-          ventas: hoy.total,
-          pedidos: hoy.numeroPedidos,
-          variacionPedidosAyer: hoy.numeroPedidos - diaAnterior.numeroPedidos,
-          ticketMedio,
-          variacionTicketAyer: redondear(ticketMedio - ticketAnterior),
-          base: hoy.base,
-          iva: hoy.iva,
+          metricas: {
+            fecha,
+            ventas: hoy.total,
+            pedidos: hoy.numeroPedidos,
+            variacionPedidosAyer: hoy.numeroPedidos - diaAnterior.numeroPedidos,
+            ticketMedio,
+            variacionTicketAyer: redondear(ticketMedio - ticketAnterior),
+            base: hoy.base,
+            iva: hoy.iva,
+          },
+          serie: ventas.map((venta, indice) => ({ fecha: fechas[indice], total: venta.total, pedidos: venta.numeroPedidos })),
         };
       }),
     );

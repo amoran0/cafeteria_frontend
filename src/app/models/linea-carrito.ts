@@ -1,6 +1,5 @@
 import { LineaPedido, MAX_UNIDADES_LINEA } from './pedido';
 import { Producto } from './producto';
-import { redondear } from '../utils/calculos';
 
 /** El precio queda fijado al añadir; el producto se mantiene actualizado para saber si se puede cobrar. */
 export class LineaCarrito implements LineaPedido {
@@ -17,10 +16,6 @@ export class LineaCarrito implements LineaPedido {
 
   static limitarCantidad(cantidad: number): number {
     return Math.min(MAX_UNIDADES_LINEA, Math.max(1, Math.trunc(cantidad) || 1));
-  }
-
-  get total(): number {
-    return redondear(this.cantidad * this.precioUnitario);
   }
 
   /** Solo se cobran los productos disponibles; los agotados o retirados bloquean el pedido. */

@@ -4,6 +4,9 @@
   gap: 12px;
   margin-bottom: 18px;
 }
+.grafica-ventas {
+  margin-bottom: 18px;
+}
 .distribucion {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

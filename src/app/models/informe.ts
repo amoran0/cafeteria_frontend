@@ -10,6 +10,18 @@ export interface MetricasDia {
   iva: number;
 }
 
+export interface VentasDia {
+  fecha: string;
+  total: number;
+  pedidos: number;
+}
+
+/** Métricas del día elegido y la serie de los días anteriores que termina en él. */
+export interface InformeDia {
+  metricas: MetricasDia;
+  serie: VentasDia[];
+}
+
 export interface RankingProducto {
   posicion: number;
   nombre: string;

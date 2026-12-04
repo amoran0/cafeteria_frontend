@@ -3,8 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import { Aviso } from '../../components/aviso/aviso';
 import { TarjetaIndicador } from '../../components/tarjeta-indicador/tarjeta-indicador';
+import { GraficaVentas } from '../../components/grafica-ventas/grafica-ventas';
 import { CabeceraPagina } from '../../components/cabecera-pagina/cabecera-pagina';
-import { MetricasDia, RankingProducto } from '../../models/informe';
+import { MetricasDia, RankingProducto, VentasDia } from '../../models/informe';
 import { ServicioInformes } from '../../services/servicio-informes';
 import { PipeEuro } from '../../utils/pipe-euro';
 import { formatearEuros, formatearFecha, fechaHoyIso } from '../../utils/formato';
@@ -14,7 +15,7 @@ const SEGUNDOS_ENTRE_ACTUALIZACIONES_INFORMES = 30;
 
 @Component({
   selector: 'app-pagina-informes',
-  imports: [CabeceraPagina, TarjetaIndicador, Aviso, PipeEuro],
+  imports: [CabeceraPagina, TarjetaIndicador, GraficaVentas, Aviso, PipeEuro],
   templateUrl: './informes.html',
   styleUrl: './informes.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,13 +25,15 @@ export class PaginaInformes {
   protected readonly formatearEuros = formatearEuros;
   protected readonly formatearFecha = formatearFecha;
 
-  protected readonly diaSeleccionado = signal(fechaHoyIso());
+  protected readonly hoy = fechaHoyIso();
+  protected readonly diaSeleccionado = signal(this.hoy);
   protected readonly rangoDesde = signal(
     fechaHoyIso(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
   );
   protected readonly rangoHasta = signal(fechaHoyIso());
 
   protected readonly metricas = signal<MetricasDia | null>(null);
+  protected readonly serieVentas = signal<VentasDia[]>([]);
   protected readonly cargando = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly rankingProductos = signal<RankingProducto[]>([]);
@@ -55,9 +58,10 @@ export class PaginaInformes {
     this.diaSeleccionado.set(fecha);
     if (!enSegundoPlano) this.cargando.set(true);
     this.error.set(null);
-    this.servicioInformes.metricas(fecha).subscribe({
-      next: (metricas) => {
+    this.servicioInformes.informeDia(fecha).subscribe({
+      next: ({ metricas, serie }) => {
         this.metricas.set(metricas);
+        this.serieVentas.set(serie);
         this.cargando.set(false);
       },
       error: (errorInforme: Error) => {

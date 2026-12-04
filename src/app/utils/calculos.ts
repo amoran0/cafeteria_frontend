@@ -1,7 +1,7 @@
 import { DescuentoAplicado, LineaPedido } from '../models/pedido';
 
 /** Tipo de IVA de hostelería incluido en los precios (10 %, RN-05). */
-export const TIPO_IVA = 0.1;
+const TIPO_IVA = 0.1;
 
 /** Redondea a céntimos evitando errores de coma flotante. */
 export function redondear(valor: number): number {
@@ -18,8 +18,8 @@ export function calcularSubtotal(
   return redondear(lineas.reduce((suma, linea) => suma + totalLinea(linea), 0));
 }
 
-export function desglosarIva(totalConIva: number, tipoIva = TIPO_IVA) {
-  const base = redondear(totalConIva / (1 + tipoIva));
+export function desglosarIva(totalConIva: number) {
+  const base = redondear(totalConIva / (1 + TIPO_IVA));
   return { base, iva: redondear(totalConIva - base) };
 }
 

@@ -60,7 +60,7 @@ export class ServicioApi {
 }
 
 /** Omite los valores vacíos; los arrays se envían como parámetro repetido. */
-export function crearParametrosHttp(parametros: ParametrosConsulta = {}): HttpParams {
+function crearParametrosHttp(parametros: ParametrosConsulta = {}): HttpParams {
   return Object.entries(parametros).reduce((parametrosHttp, [clave, valor]) => {
     if (valor === null || valor === undefined || valor === '') return parametrosHttp;
     if (Array.isArray(valor)) {
@@ -74,7 +74,7 @@ export function crearParametrosHttp(parametros: ParametrosConsulta = {}): HttpPa
 }
 
 /** `ProblemDetail` → `ErrorApi`: en un 400 se usan los mensajes por campo, si no `detail`. */
-export function traducirError(errorHttp: unknown): ErrorApi {
+function traducirError(errorHttp: unknown): ErrorApi {
   if (!(errorHttp instanceof HttpErrorResponse))
     return new ErrorApi('Ha ocurrido un error inesperado.', 0);
   const problema = (typeof errorHttp.error === 'object' ? errorHttp.error : null) as

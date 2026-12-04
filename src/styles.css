@@ -354,12 +354,8 @@ textarea {
 .selector:hover:not(:focus) {
   border-color: var(--color-texto-atenuado);
 }
-.entrada::placeholder,
-.selector.sin-seleccion {
+.entrada::placeholder {
   color: var(--color-texto-atenuado);
-}
-.selector.sin-seleccion option {
-  color: var(--color-texto);
 }
 .entrada:focus,
 .selector:focus {
