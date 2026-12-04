@@ -64,3 +64,9 @@
 .fade.desde-abajo.show {
   transform: none;
 }
+
+// Menú lateral en móvil: entra deslizándose desde la izquierda, como el offcanvas de Bootstrap
+// (misma duración y curva). visibility se anima para que se oculte al terminar de salir.
+.deslizante {
+  @include transition(transform $offcanvas-transition-duration ease-in-out, visibility $offcanvas-transition-duration ease-in-out);
+}

@@ -19,7 +19,7 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
     <div class="estructura" [class.esta-abierto]="menuAbierto()">
       <button
         type="button"
-        class="estructura__desplegable"
+        class="estructura__desplegable deslizante"
         aria-controls="menu-lateral"
         [attr.aria-expanded]="menuAbierto()"
         [attr.aria-label]="menuAbierto() ? 'Ocultar menú' : 'Mostrar menú'"
@@ -27,7 +27,7 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
       >
         <app-icono [nombre]="menuAbierto() ? 'cerrar' : 'menu'" [tamano]="20" />
       </button>
-      <app-barra-lateral id="menu-lateral" class="estructura__navegacion" />
+      <app-barra-lateral id="menu-lateral" class="estructura__navegacion deslizante" />
       <div class="estructura__fondo fade" [class.show]="menuAbierto()" (click)="menuAbierto.set(false)"></div>
       <div class="estructura__contenido" [attr.inert]="menuAbierto() ? '' : null">
         <main class="estructura__principal" id="contenido" tabindex="-1">
@@ -98,6 +98,7 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
         width: var(--ancho-menu-movil);
         z-index: 20;
         visibility: hidden;
+        transform: translateX(-100%);
       }
       .estructura__fondo {
         display: block;
@@ -126,12 +127,13 @@ import { ServicioCarrito } from '../../services/servicio-carrito';
       }
       .esta-abierto .estructura__navegacion {
         visibility: visible;
+        transform: none;
       }
       .esta-abierto .estructura__fondo {
         pointer-events: auto;
       }
       .esta-abierto .estructura__desplegable {
-        left: calc(var(--ancho-menu-movil) + 12px);
+        transform: translateX(calc(var(--ancho-menu-movil) - 4px));
       }
     }
   `,
