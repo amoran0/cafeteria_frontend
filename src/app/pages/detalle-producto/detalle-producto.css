@@ -64,3 +64,89 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+/* Entrada suave al abrir un producto. Solo se anima el contenido, no las cajas (foto y tarjeta):
+   así, al pasar del esqueleto al producto, las cajas se quedan quietas y solo se funde lo de dentro. */
+@keyframes aparecer-detalle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.detalle:not(.esqueleto) .detalle__informacion > *,
+.aparecer {
+  animation: aparecer-detalle 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.detalle:not(.esqueleto) .detalle__informacion > :nth-child(n + 4) {
+  animation-delay: 0.05s;
+}
+/* La foto de Cloudinary llega después: se funde al cargar sobre el fondo arena en vez de aparecer de golpe. */
+.detalle__foto img {
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+}
+.detalle__foto img.esta-cargada {
+  opacity: 1;
+}
+
+/* Esqueleto de carga: bloques arena con un pulso lento, del mismo tamaño que el contenido real. */
+@keyframes pulso-esqueleto {
+  50% {
+    opacity: 0.55;
+  }
+}
+.esqueleto__bloque,
+.esqueleto__linea {
+  animation: pulso-esqueleto 1.6s ease-in-out infinite;
+}
+.esqueleto__linea {
+  display: block;
+  width: 100%;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--color-arena);
+}
+.esqueleto__linea--titulo {
+  width: 70%;
+  height: 34px;
+}
+.esqueleto__linea--precio {
+  width: 25%;
+  height: 24px;
+}
+.esqueleto__linea--corta {
+  width: 60%;
+}
+.esqueleto__linea--media {
+  width: 45%;
+}
+.esqueleto__linea--boton {
+  width: 180px;
+  height: 42px;
+  border-radius: var(--radio-pildora);
+  margin-top: 8px;
+}
+.esqueleto__linea--insignia {
+  width: 90px;
+  height: 24px;
+  border-radius: var(--radio-pildora);
+}
+.esqueleto .separador {
+  align-self: stretch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detalle:not(.esqueleto) .detalle__informacion > *,
+  .aparecer,
+  .esqueleto__bloque,
+  .esqueleto__linea {
+    animation: none;
+  }
+  .detalle__foto img {
+    transition: none;
+  }
+}

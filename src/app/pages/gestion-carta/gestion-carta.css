@@ -76,3 +76,24 @@
 .edicion {
   gap: 8px;
 }
+
+/* En móvil la fila de categoría/alérgeno no cabe en una línea: el nombre ocupa la primera
+   y el resto (productos, estado y botones) baja debajo en vez de montarse. */
+@media (max-width: 600px) {
+  .simple .fila {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .simple .fila > strong.expandir {
+    flex: 1 0 100%;
+  }
+  .simple .fila > span.atenuado {
+    margin-right: auto;
+  }
+  .simple .edicion {
+    flex-wrap: wrap;
+  }
+  .simple .edicion > .entrada {
+    flex: 1 0 100%;
+  }
+}

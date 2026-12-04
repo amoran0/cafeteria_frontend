@@ -3,12 +3,27 @@
 </app-cabecera-pagina>
 
 @if (cargando()) {
-  <p class="atenuado"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando producto…</p>
+  <!-- Esqueleto con la misma forma que el detalle: ocupa su sitio mientras responde el servidor,
+       así el pie de página no sube y baja de golpe. -->
+  <div class="detalle esqueleto" role="status">
+    <span class="solo-lector-pantalla">Cargando producto…</span>
+    <div class="detalle__foto esqueleto__bloque"></div>
+    <div class="tarjeta detalle__informacion" aria-hidden="true">
+      <span class="esqueleto__linea esqueleto__linea--titulo"></span>
+      <span class="esqueleto__linea esqueleto__linea--precio"></span>
+      <span class="esqueleto__linea"></span>
+      <span class="esqueleto__linea esqueleto__linea--corta"></span>
+      <hr class="separador" />
+      <span class="esqueleto__linea esqueleto__linea--media"></span>
+      <span class="esqueleto__linea esqueleto__linea--media"></span>
+      <span class="esqueleto__linea esqueleto__linea--boton"></span>
+    </div>
+  </div>
 } @else if (producto(); as productoActual) {
   <div class="detalle">
     <div class="detalle__foto">
       @if (productoActual.imagen && !imagenNoDisponible()) {
-        <img [src]="productoActual.imagen"[alt]="productoActual.nombre" (error)="imagenNoDisponible.set(true)" />
+        <img [src]="productoActual.imagen" [alt]="productoActual.nombre" [class.esta-cargada]="fotoCargada()" (load)="fotoCargada.set(true)" (error)="imagenNoDisponible.set(true)" />
       } @else {
         <div class="detalle__sin-imagen"></div>
       }
@@ -34,10 +49,15 @@
       <div class="campo">
         <span class="t-etiqueta">Alérgenos</span>
         <div class="fila">
-          @for (alergeno of productoActual.alergenos; track alergeno) {
-            <span class="insignia insignia--advertencia">{{ alergeno }}</span>
-          } @empty {
-            <span class="t-pequeno atenuado">Sin alérgenos declarados</span>
+          @if (alergenosCargando()) {
+            <span class="esqueleto__linea esqueleto__linea--insignia" aria-hidden="true"></span>
+            <span class="solo-lector-pantalla">Cargando alérgenos…</span>
+          } @else {
+            @for (alergeno of productoActual.alergenos; track alergeno) {
+              <span class="insignia insignia--advertencia aparecer">{{ alergeno }}</span>
+            } @empty {
+              <span class="t-pequeno atenuado aparecer">Sin alérgenos declarados</span>
+            }
           }
         </div>
       </div>

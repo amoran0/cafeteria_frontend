@@ -28,6 +28,8 @@ export class PaginaDetalleProducto {
   protected readonly producto = signal<Producto | null>(null);
   protected readonly cargando = signal(true);
   protected readonly imagenNoDisponible = signal(false);
+  protected readonly fotoCargada = signal(false);
+  protected readonly alergenosCargando = signal(true);
   protected readonly mensajeAnadido = signal<string | null>(null);
   protected readonly anadido = signal(false);
 
@@ -36,15 +38,23 @@ export class PaginaDetalleProducto {
     effect(() => {
       const id = this.id();
       untracked(() => {
-        this.cargando.set(true);
+        // Si el producto ya viene de la carta se pinta al momento con esos datos,
+        // y solo los alérgenos esperan a la respuesta del servidor.
+        const deLaCarta = this.servicioProductos.porId(id);
+        this.producto.set(deLaCarta ?? null);
+        this.cargando.set(!deLaCarta);
+        this.alergenosCargando.set(true);
+        this.fotoCargada.set(false);
         this.servicioProductos.obtener(id).subscribe({
           next: (producto) => {
             this.producto.set(producto);
             this.cargando.set(false);
+            this.alergenosCargando.set(false);
           },
           error: () => {
             this.producto.set(null);
             this.cargando.set(false);
+            this.alergenosCargando.set(false);
           },
         });
       });
