@@ -18,6 +18,7 @@ import { ModoTarjetaProducto, TarjetaProducto } from '../tarjeta-producto/tarjet
 import { CampoBusqueda } from '../campo-busqueda/campo-busqueda';
 import { Aviso } from '../aviso/aviso';
 import { Paginador } from '../paginador/paginador';
+import { SelectorMultiple } from '../selector-multiple/selector-multiple';
 import { PaginaResultados } from '../../models/pagina';
 import { Producto } from '../../models/producto';
 import { FiltrosCarta } from '../../utils/filtros-carta';
@@ -32,7 +33,7 @@ const PRECIO_MAXIMO_SIN_FILTRO: number | null = null;
  */
 @Component({
   selector: 'app-catalogo-productos',
-  imports: [TarjetaProducto, GrupoFiltros, CampoBusqueda, Paginador, Aviso, Icono],
+  imports: [TarjetaProducto, GrupoFiltros, CampoBusqueda, Paginador, SelectorMultiple, Aviso, Icono],
   templateUrl: './catalogo-productos.html',
   styleUrl: './catalogo-productos.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,7 +47,7 @@ export class CatalogoProductos {
   private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly alergenos = this.servicioProductos.alergenos;
-  protected readonly opcionesPrecioMaximo = [5, 10, 15];
+  protected readonly opcionesPrecioMaximo = [2, 3, 6];
 
   protected readonly opcionesTipoProducto: OpcionFiltro[] = [
     { valor: 'todos', texto: 'Todos' },
@@ -63,7 +64,7 @@ export class CatalogoProductos {
   protected readonly tipoProducto = signal('todos');
   protected readonly estadoDisponibilidad = signal('todos');
   protected readonly precioMaximo = signal(PRECIO_MAXIMO_SIN_FILTRO);
-  protected readonly alergenoExcluido = signal('');
+  protected readonly alergenosExcluidos = signal<string[]>([]);
 
   protected readonly hayFiltrosActivos = computed(
     () =>
@@ -71,7 +72,7 @@ export class CatalogoProductos {
       this.tipoProducto() !== 'todos' ||
       this.estadoDisponibilidad() !== 'todos' ||
       this.precioMaximo() !== PRECIO_MAXIMO_SIN_FILTRO ||
-      this.alergenoExcluido() !== '',
+      this.alergenosExcluidos().length > 0,
   );
 
   private readonly filtros = computed<FiltrosCarta>(() => ({
@@ -79,7 +80,7 @@ export class CatalogoProductos {
     grupo: this.tipoProducto(),
     estado: this.estadoDisponibilidad(),
     precioMaximo: this.precioMaximo(),
-    alergenoExcluido: this.alergenoExcluido(),
+    alergenosExcluidos: this.alergenosExcluidos(),
   }));
 
   protected readonly paginaActual = signal(0);
@@ -143,6 +144,6 @@ export class CatalogoProductos {
     this.tipoProducto.set('todos');
     this.estadoDisponibilidad.set('todos');
     this.precioMaximo.set(PRECIO_MAXIMO_SIN_FILTRO);
-    this.alergenoExcluido.set('');
+    this.alergenosExcluidos.set([]);
   }
 }

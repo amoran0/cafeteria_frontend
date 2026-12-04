@@ -75,3 +75,7 @@
     width: 100%;
   }
 }
+
+.controles__alergenos {
+  min-width: 220px;
+}

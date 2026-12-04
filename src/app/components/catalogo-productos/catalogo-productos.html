@@ -22,15 +22,16 @@
         <span class="t-etiqueta">Disponibilidad</span>
         <app-grupo-filtros [opciones]="opcionesDisponibilidad" [(valor)]="estadoDisponibilidad" etiqueta="Disponibilidad" />
       </div>
-      <label class="campo expandir">
-        <span class="t-etiqueta">Sin el alérgeno</span>
-        <select class="selector" [value]="alergenoExcluido()" (change)="alergenoExcluido.set($any($event.target).value)">
-          <option value="">Cualquiera</option>
-          @for (alergeno of alergenos(); track alergeno) {
-            <option [value]="alergeno" [selected]="alergeno === alergenoExcluido()">{{ alergeno }}</option>
-          }
-        </select>
-      </label>
+      <div class="campo expandir controles__alergenos">
+        <span class="t-etiqueta" aria-hidden="true">Sin los alérgenos</span>
+        <app-selector-multiple
+          [opciones]="alergenos()"
+          [(valor)]="alergenosExcluidos"
+          etiqueta="Sin los alérgenos"
+          textoVacio="Cualquiera"
+          nombrePlural="alérgenos"
+        />
+      </div>
       @if (hayFiltrosActivos()) {
         <button type="button" class="boton boton--secundario" (click)="quitarFiltros()">
           <app-icono nombre="cerrar" [tamano]="15" />
