@@ -17,7 +17,7 @@ import { EtiquetaEstado } from '../../components/etiqueta-estado/etiqueta-estado
 import { GrupoFiltros } from '../../components/grupo-filtros/grupo-filtros';
 import { Cupon } from '../../models/cupon';
 import { ServicioCupones } from '../../services/servicio-cupones';
-import { formatearEuros, formatearFechaCorta, fechaHoyIso } from '../../utils/formato';
+import { formatearEuros, formatearFechaCorta, fechaHoyIso, normalizarBusqueda } from '../../utils/formato';
 import { esCodigoCuponValido } from '../../utils/validaciones';
 
 function reglasCupon(grupoFormulario: AbstractControl): ValidationErrors | null {
@@ -61,14 +61,14 @@ export class PaginaCupones {
   protected readonly error = signal<string | null>(null);
 
   protected readonly cuponesFiltrados = computed(() => {
-    const busqueda = this.textoBusqueda().trim().toUpperCase();
+    const busqueda = normalizarBusqueda(this.textoBusqueda());
     return this.servicioCupones
       .cupones()
       .filter(
         (cupon) =>
           !busqueda ||
-          cupon.codigo.includes(busqueda) ||
-          cupon.descripcion.toUpperCase().includes(busqueda),
+          normalizarBusqueda(cupon.codigo).includes(busqueda) ||
+          normalizarBusqueda(cupon.descripcion).includes(busqueda),
       )
       .filter((cupon) => {
         const estado = this.servicioCupones.estado(cupon);

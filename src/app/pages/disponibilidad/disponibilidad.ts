@@ -8,6 +8,7 @@ import { EstadoProducto, Producto } from '../../models/producto';
 import { ServicioProductos } from '../../services/servicio-productos';
 
 import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
+import { normalizarBusqueda } from '../../utils/formato';
 @Component({
   selector: 'app-pagina-disponibilidad',
   imports: [CabeceraPagina, CampoBusqueda, EtiquetaEstado, Aviso, Icono],
@@ -25,14 +26,14 @@ export class PaginaDisponibilidad {
   private readonly notificaciones = inject(ServicioNotificaciones);
 
   protected readonly productosFiltrados = computed(() => {
-    const busqueda = this.textoBusqueda().trim().toLowerCase();
+    const busqueda = normalizarBusqueda(this.textoBusqueda());
     return this.servicioProductos
       .productos()
       .filter(
         (producto) =>
           (!this.categoriaSeleccionada() ||
             producto.categoriaId === this.categoriaSeleccionada()) &&
-          (!busqueda || producto.nombre.toLowerCase().includes(busqueda)),
+          (!busqueda || normalizarBusqueda(producto.nombre).includes(busqueda)),
       );
   });
   protected readonly recuentos = computed(() => {

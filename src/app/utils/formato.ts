@@ -49,3 +49,8 @@ export function resumenLineas(lineas: { cantidad: number; nombre: string }[]): s
   return lineas.map((linea) => `${linea.cantidad} × ${linea.nombre}`).join(' · ');
 }
 
+
+/** Para buscar sin que importen mayúsculas ni tildes: «Café» y «cafe» dan lo mismo. */
+export function normalizarBusqueda(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}

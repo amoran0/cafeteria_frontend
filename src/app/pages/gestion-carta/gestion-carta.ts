@@ -20,6 +20,7 @@ interface Edicion {
 }
 
 import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
+import { normalizarBusqueda } from '../../utils/formato';
 @Component({
   selector: 'app-pagina-gestion-carta',
   imports: [
@@ -52,14 +53,12 @@ export class PaginaGestionCarta {
   ]);
 
   protected readonly productosFiltrados = computed(() => {
-    const busqueda = this.textoBusqueda().trim().toLowerCase();
+    const busqueda = normalizarBusqueda(this.textoBusqueda());
     return this.servicioProductos.productos().filter((producto) => {
-      const nombreCategoria = this.servicioProductos
-        .nombreCategoria(producto.categoriaId)
-        .toLowerCase();
+      const nombreCategoria = normalizarBusqueda(this.servicioProductos.nombreCategoria(producto.categoriaId));
       return (
         !busqueda ||
-        producto.nombre.toLowerCase().includes(busqueda) ||
+        normalizarBusqueda(producto.nombre).includes(busqueda) ||
         nombreCategoria.includes(busqueda)
       );
     });
