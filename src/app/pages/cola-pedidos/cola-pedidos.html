@@ -24,8 +24,8 @@
 <div class="indicadores">
   <app-tarjeta-indicador etiqueta="Pendientes" [valor]="servicioPedidos.cantidadPorEstado().pendiente"
     [pista]="servicioPedidos.pendienteMasAntiguo() ? 'Más antiguo: ' + formatearEspera(minutosEsperaMasAntiguo()) : 'Sin pendientes'" />
-  <app-tarjeta-indicador etiqueta="En preparación" [valor]="servicioPedidos.cantidadPorEstado().en_preparacion" pista="En barra ahora" />
-  <app-tarjeta-indicador etiqueta="Listos" [valor]="servicioPedidos.cantidadPorEstado().listo" pista="Esperando recogida" />
+  <app-tarjeta-indicador etiqueta="En preparación" [valor]="servicioPedidos.cantidadPorEstado().en_preparacion" />
+  <app-tarjeta-indicador etiqueta="Listos" [valor]="servicioPedidos.cantidadPorEstado().listo" />
 </div>
 
 @if (servicioPedidos.pendienteMasAntiguo(); as pendienteMasAntiguo) {

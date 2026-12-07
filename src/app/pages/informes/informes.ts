@@ -25,6 +25,11 @@ export class PaginaInformes {
   protected readonly formatearEuros = formatearEuros;
   protected readonly formatearFecha = formatearFecha;
 
+  /** Color de la variación frente a ayer: verde si sube, rojo si baja, neutro si no cambia. */
+  protected tonoVariacion(variacion: number): 'neutro' | 'correcto' | 'alerta' {
+    return variacion > 0 ? 'correcto' : variacion < 0 ? 'alerta' : 'neutro';
+  }
+
   protected readonly hoy = fechaHoyIso();
   protected readonly diaSeleccionado = signal(this.hoy);
   protected readonly rangoDesde = signal(

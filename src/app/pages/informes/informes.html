@@ -9,8 +9,8 @@
 @if (metricas(); as metricasDia) {
   <div class="indicadores">
     <app-tarjeta-indicador [etiqueta]="'Ventas del día · ' + formatearFecha(metricasDia.fecha)" [valor]="formatearEuros(metricasDia.ventas)" pista="Solo pedidos entregados" />
-    <app-tarjeta-indicador etiqueta="Pedidos" [valor]="metricasDia.pedidos" [pista]="(metricasDia.variacionPedidosAyer > 0 ? '+' : '') + metricasDia.variacionPedidosAyer + ' pedidos vs. ayer'" />
-    <app-tarjeta-indicador etiqueta="Ticket medio" [valor]="formatearEuros(metricasDia.ticketMedio)" [pista]="(metricasDia.variacionTicketAyer > 0 ? '+' : '') + formatearEuros(metricasDia.variacionTicketAyer) + ' vs. ayer'" />
+    <app-tarjeta-indicador etiqueta="Pedidos" [valor]="metricasDia.pedidos" [pista]="(metricasDia.variacionPedidosAyer > 0 ? '+' : '') + metricasDia.variacionPedidosAyer + ' pedidos vs. ayer'" [tonoPista]="tonoVariacion(metricasDia.variacionPedidosAyer)" />
+    <app-tarjeta-indicador etiqueta="Ticket medio" [valor]="formatearEuros(metricasDia.ticketMedio)" [pista]="(metricasDia.variacionTicketAyer > 0 ? '+' : '') + formatearEuros(metricasDia.variacionTicketAyer) + ' vs. ayer'" [tonoPista]="tonoVariacion(metricasDia.variacionTicketAyer)" />
     <app-tarjeta-indicador etiqueta="Base imponible" [valor]="formatearEuros(metricasDia.base)" [pista]="'IVA 10 %: ' + formatearEuros(metricasDia.iva)" />
   </div>
 }
@@ -29,10 +29,7 @@
 
 <div class="distribucion">
   <section class="tarjeta tarjeta--amplia pila">
-    <div class="tarjeta__cabecera">
-      <h2 class="t-titulo-3">Desglose del día</h2>
-      <span class="insignia insignia--informacion">En directo</span>
-    </div>
+    <h2 class="t-titulo-3">Desglose del día</h2>
     <form class="filtro" (submit)="$event.preventDefault(); aplicarDia(campoDia.value)">
       <label class="campo expandir">
         <span class="t-etiqueta">Día</span>
