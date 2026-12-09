@@ -53,13 +53,25 @@ const TITULO_Y_SUBTITULO_POR_SECCION: Record<Seccion, [titulo: string, subtitulo
     }
     dl {
       display: grid;
-      grid-template-columns: 160px 1fr;
+      grid-template-columns: 160px minmax(0, 1fr);
       gap: 10px;
       margin: 0;
     }
     dd {
       margin: 0;
       font-weight: 700;
+      min-width: 0;
+    }
+    /* El correo puede ser muy largo: se recorta con puntos suspensivos en vez de desbordar la tarjeta */
+    .dato-email {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 600px) {
+      dl {
+        grid-template-columns: 110px minmax(0, 1fr);
+      }
     }
     .fila--envolver {
       flex-wrap: wrap;

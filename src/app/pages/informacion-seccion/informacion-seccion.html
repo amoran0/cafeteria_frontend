@@ -27,7 +27,7 @@
     @if (autenticacion.usuario(); as usuario) {
       <div class="tarjeta tarjeta--amplia">
         <dl>
-          <dt class="t-etiqueta">Email</dt><dd>{{ usuario.email }}</dd>
+          <dt class="t-etiqueta">Email</dt><dd class="dato-email" [title]="usuario.email">{{ usuario.email }}</dd>
           <dt class="t-etiqueta">Socio FitZone</dt><dd>{{ usuario.dniSocio ? 'Sí · DNI ' + usuario.dniSocio : 'No' }}</dd>
         </dl>
         <div class="fila fila--envolver acciones-perfil">
