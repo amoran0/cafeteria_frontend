@@ -51,10 +51,10 @@ El personal viene en el script SQL del back:
 
 | Rol | Email | Contraseña | Entra en |
 |---|---|---|---|
-| ADMIN | `gerencia@cafeteria.com` | `admin123` | `/admin/carta` |
-| BARISTA | `marcos.barista@cafeteria.com` | `barista123` | `/barista/cola` |
-| BARISTA | `sofia.barista@cafeteria.com` | `barista123` | `/barista/cola` |
-| BARISTA | `lucia.barista@cafeteria.com` | `barista123` | `/barista/cola` |
+| ADMIN | `gerencia@cafeteria.com` | `admin123!` | `/admin/carta` |
+| BARISTA | `marcos.barista@cafeteria.com` | `barista123!` | `/barista/cola` |
+| BARISTA | `sofia.barista@cafeteria.com` | `barista123!` | `/barista/cola` |
+| BARISTA | `lucia.barista@cafeteria.com` | `barista123!` | `/barista/cola` |
 
 **Clientes:** el script no trae ninguno; se crean en *Crear cuenta* (`/registro`). Para probar un cupón personal, regístrate con el email al que va asociado: `SOLOMARIA` (`maria.lopez@yahoo.com`) o `SOLOPATRICIA` (`patricia.romero@gmail.com`). Cupones públicos vigentes: `OTONO10` y `FINDE150`.
 
