@@ -8,10 +8,11 @@ import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioCarrito } from '../../services/servicio-carrito';
 import { ServicioProductos } from '../../services/servicio-productos';
 import { PipeEuro } from '../../utils/pipe-euro';
+import { DirectivaAnimarEntrada } from '../../utils/directiva-animar-entrada';
 
 @Component({
   selector: 'app-pagina-detalle-producto',
-  imports: [CabeceraPagina, Aviso, Icono, PipeEuro, RouterLink],
+  imports: [CabeceraPagina, Aviso, Icono, PipeEuro, RouterLink, DirectivaAnimarEntrada],
   templateUrl: './detalle-producto.html',
   styleUrl: './detalle-producto.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

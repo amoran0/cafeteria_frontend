@@ -18,7 +18,7 @@ export type ModoTarjetaProducto = 'normal' | 'barra';
     @if (modo() === 'barra') {
       <button
         type="button"
-        class="tarjeta-barra"
+        class="tarjeta-barra transicion-boton"
         [class.esta-anadido]="anadido()"
         [disabled]="producto().estado !== 'disponible'"
         (click)="anadirAlPedido()"
@@ -105,12 +105,11 @@ export type ModoTarjetaProducto = 'normal' | 'barra';
       font: inherit;
       text-align: left;
       cursor: pointer;
-      transition: border-color .15s ease, transform .1s ease, background-color .15s ease;
     }
     @media (hover: hover) and (pointer: fine) {
       .tarjeta-barra:hover:not(:disabled) { border-color: var(--color-primario); }
     }
-    .tarjeta-barra:active:not(:disabled) { transform: scale(.97); }
+    .tarjeta-barra:active:not(:disabled) { border-color: var(--color-primario); background: var(--color-arena); }
     .tarjeta-barra:focus-visible { outline: none; box-shadow: var(--anillo-foco); }
     .tarjeta-barra.esta-anadido { border-color: var(--color-primario); background: var(--color-arena); }
     .tarjeta-barra:disabled { cursor: not-allowed; opacity: .55; }

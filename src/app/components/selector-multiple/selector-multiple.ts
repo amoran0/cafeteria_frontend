@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, model, signal } from '@angular/core';
+import { DirectivaAnimarEntrada } from '../../utils/directiva-animar-entrada';
 
 let siguienteId = 0;
 
 /** Desplegable con casillas: mismo aspecto que `.selector`, pero se pueden marcar varias opciones. */
 @Component({
   selector: 'app-selector-multiple',
+  imports: [DirectivaAnimarEntrada],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:click)': 'cerrarSiFuera($event)',
@@ -24,7 +26,7 @@ let siguienteId = 0;
       <span class="disparador__texto">{{ resumen() }}</span>
     </button>
     @if (abierto()) {
-      <div class="panel" [id]="idPanel" role="group" [attr.aria-label]="etiqueta()">
+      <div class="panel fade" appAnimarEntrada [id]="idPanel" role="group" [attr.aria-label]="etiqueta()">
         <ul class="panel__lista">
           @for (opcion of opciones(); track opcion) {
             <li>
@@ -72,7 +74,6 @@ let siguienteId = 0;
       border-radius: var(--radio-campo);
       background: var(--color-superficie);
       box-shadow: var(--sombra-flotante);
-      animation: aparecer 0.15s ease-out both;
     }
     .panel__lista {
       list-style: none;
@@ -123,17 +124,6 @@ let siguienteId = 0;
     }
     .panel__limpiar:hover {
       text-decoration: underline;
-    }
-    @keyframes aparecer {
-      from {
-        opacity: 0;
-        transform: translateY(-4px);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .panel {
-        animation: none;
-      }
     }
   `,
 })

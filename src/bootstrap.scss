@@ -1,5 +1,10 @@
 
 @import 'bootstrap/scss/functions';
+
+// Esqueletos de carga (.placeholder-glow): laten entre opacidad 1 y .55 sobre el fondo arena
+$placeholder-opacity-max: 1;
+$placeholder-opacity-min: .55;
+
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';
 @import 'bootstrap/scss/maps';
@@ -11,6 +16,7 @@
 @import 'bootstrap/scss/toasts';
 @import 'bootstrap/scss/modal';
 @import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/placeholders';
 
 // Variables CSS de Bootstrap → paleta de la cafetería (las --color-* están en styles.css)
 :root {
@@ -69,4 +75,23 @@
 // (misma duración y curva). visibility se anima para que se oculte al terminar de salir.
 .deslizante {
   @include transition(transform $offcanvas-transition-duration ease-in-out, visibility $offcanvas-transition-duration ease-in-out);
+}
+
+// Como .fade, pero se funden los hijos y la caja se queda quieta (detalle de producto:
+// al pasar del esqueleto al contenido, la tarjeta no parpadea).
+.fade-contenido > * {
+  @include transition($transition-fade);
+}
+.fade-contenido:not(.show) > * {
+  opacity: 0;
+}
+
+// Barras de la gráfica de ventas: crecen igual que .progress-bar ($progress-bar-transition), pero en vertical
+.barra-progreso {
+  @include transition(height .6s ease, background-color .15s ease-in-out);
+}
+
+// Botones propios que no son .btn: misma transición de color que los botones de Bootstrap
+.transicion-boton {
+  @include transition($btn-transition);
 }

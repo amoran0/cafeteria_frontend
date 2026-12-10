@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, afterNextRender, computed, input, signal } from '@angular/core';
+import { DirectivaAnimarEntrada } from '../../utils/directiva-animar-entrada';
 import { VentasDia } from '../../models/informe';
 import { formatearEuros } from '../../utils/formato';
 
@@ -17,6 +18,7 @@ const formateadorEje = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0
 /** Columnas de ventas por día. El día elegido va resaltado y con su importe encima. */
 @Component({
   selector: 'app-grafica-ventas',
+  imports: [DirectivaAnimarEntrada],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="grafica" [class.sin-ventas]="!hayVentas()">
@@ -45,10 +47,12 @@ const formateadorEje = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0
               (focus)="activa.set(indice)"
               (blur)="activa.set(null)"
             >
-              <span class="grafica__barra" [style.height.%]="dia.altura">
+              <!-- Empiezan a 0 y crecen hasta su altura con la transición de .progress-bar (.barra-progreso) -->
+              <span class="grafica__barra barra-progreso" [style.height.%]="barrasVisibles() ? dia.altura : 0">
                 @if (activa() === indice) {
                   <span
-                    class="grafica__tooltip"
+                    class="grafica__tooltip fade"
+                    appAnimarEntrada
                     [class.a-la-izquierda]="indice < 2"
                     [class.a-la-derecha]="indice > columnas().length - 3"
                     aria-hidden="true"
@@ -175,9 +179,6 @@ const formateadorEje = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0
       width: min(24px, 60%);
       background: var(--barra);
       border-radius: 4px 4px 0 0;
-      transform-origin: bottom;
-      transition: height 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.15s ease;
-      animation: crecer 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
     }
     .grafica__columna.es-elegido .grafica__barra {
       background: var(--barra-elegida);
@@ -220,7 +221,6 @@ const formateadorEje = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0
       color: var(--color-texto-atenuado);
       white-space: nowrap;
       pointer-events: none;
-      animation: aparecer 0.15s ease-out both;
     }
     .grafica__tooltip strong {
       font-size: 14px;
@@ -282,23 +282,10 @@ const formateadorEje = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0
       font-weight: 700;
     }
 
-    @keyframes crecer {
-      from { transform: scaleY(0); }
-    }
-    @keyframes aparecer {
-      from { opacity: 0; }
-    }
     @media (max-width: 600px) {
       .grafica {
         grid-template-rows: 180px auto;
         column-gap: 8px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .grafica__barra,
-      .grafica__tooltip {
-        animation: none;
-        transition: none;
       }
     }
   `,
@@ -309,6 +296,11 @@ export class GraficaVentas {
   readonly titulo = input('Ventas por día');
 
   protected readonly activa = signal<number | null>(null);
+  protected readonly barrasVisibles = signal(false);
+
+  constructor() {
+    afterNextRender(() => requestAnimationFrame(() => this.barrasVisibles.set(true)));
+  }
 
   protected readonly hayVentas = computed(() => this.serie().some((dia) => dia.total > 0));
 
