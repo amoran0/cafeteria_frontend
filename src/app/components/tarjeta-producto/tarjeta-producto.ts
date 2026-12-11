@@ -6,6 +6,8 @@ import { EtiquetaEstado } from '../etiqueta-estado/etiqueta-estado';
 import { Icono } from '../icono/icono';
 import { ServicioAutenticacion } from '../../services/servicio-autenticacion';
 import { ServicioCarrito } from '../../services/servicio-carrito';
+import { ServicioNotificaciones } from '../../services/servicio-notificaciones';
+import { MAX_LINEAS } from '../../models/pedido';
 
 /** `normal`: tarjeta de la carta (abre el detalle). `barra`: botón compacto del pedido de barra (un toque = una unidad más). */
 export type ModoTarjetaProducto = 'normal' | 'barra';
@@ -138,6 +140,7 @@ export class TarjetaProducto {
   readonly modo = input<ModoTarjetaProducto>('normal');
   protected readonly autenticacion = inject(ServicioAutenticacion);
   protected readonly servicioCarrito = inject(ServicioCarrito);
+  private readonly notificaciones = inject(ServicioNotificaciones);
   protected readonly imagenNoDisponible = signal(false);
   protected readonly anadido = signal(false);
   /** Unidades de este producto que ya lleva el pedido (todas sus variantes). */
@@ -149,7 +152,13 @@ export class TarjetaProducto {
   );
 
   protected anadirAlPedido(): void {
-    if (!this.servicioCarrito.anadir(this.producto())) return;
+    if (!this.servicioCarrito.anadir(this.producto())) {
+      this.notificaciones.informar(
+        `Has alcanzado el máximo de ${MAX_LINEAS} líneas por pedido.`,
+        'Pedido completo',
+      );
+      return;
+    }
     this.anadido.set(true);
     setTimeout(() => this.anadido.set(false), 900);
   }

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Aviso } from '../../components/aviso/aviso';
 import { Icono } from '../../components/icono/icono';
@@ -88,5 +88,10 @@ export class PaginaSolicitudesCupones {
             total: datosComprobacion.importe,
           }),
       });
+  }
+
+  /** Un campo se marca en rojo y muestra su mensaje solo después de tocarlo o de intentar enviar. */
+  protected campoInvalido(control: AbstractControl): boolean {
+    return control.touched && control.invalid;
   }
 }

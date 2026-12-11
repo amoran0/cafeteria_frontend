@@ -21,10 +21,11 @@ import { formatearEuros, formatearFechaCorta, fechaHoyIso, normalizarBusqueda } 
 import { esCodigoCuponValido } from '../../utils/validaciones';
 
 function reglasCupon(grupoFormulario: AbstractControl): ValidationErrors | null {
-  const { desde, hasta, destinatario, email } = grupoFormulario.value;
+  const { desde, hasta, destinatario, email, tipo, valor } = grupoFormulario.value;
   const errores: ValidationErrors = {};
   if (desde && hasta && hasta < desde) errores['fechas'] = true;
   if (destinatario === 'personal' && !email) errores['emailRequerido'] = true;
+  if (tipo === 'porcentaje' && valor > 100) errores['porcentaje'] = true;
   return Object.keys(errores).length ? errores : null;
 }
 

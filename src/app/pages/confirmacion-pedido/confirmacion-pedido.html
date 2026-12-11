@@ -28,7 +28,7 @@
             @if (cuponAplicado()) {
               <button type="button" class="boton boton--discreto" (click)="quitarCupon()">Quitar</button>
             } @else {
-              <button type="submit" class="boton boton--discreto">Aplicar</button>
+              <button type="submit" class="boton boton--discreto" [disabled]="validandoCupon() || !codigoCuponEscrito().trim()">{{ validandoCupon() ? 'Comprobando…' : 'Aplicar' }}</button>
             }
           </div>
         </form>

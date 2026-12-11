@@ -10,37 +10,61 @@
     </div>
     <label class="campo">
       <span class="t-etiqueta">Solicitud de CineTown</span>
-      <input class="entrada" formControlName="referencia" placeholder="Referencia de la solicitud" />
+      <input class="entrada" formControlName="referencia" placeholder="Referencia de la solicitud" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.referencia)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.referencia)" />
+      @if (campoInvalido(formularioSolicitud.controls.referencia)) {
+        <span class="error-campo">Indica la referencia de la solicitud.</span>
+      }
     </label>
     <div class="rejilla-formulario columnas-2">
       <label class="campo">
         <span class="t-etiqueta">Código solicitado</span>
-        <input class="entrada" formControlName="codigo" placeholder="CINE5" autocomplete="off" [class.es-invalido]="formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.codigo.touched && formularioSolicitud.controls.codigo.invalid)" />
+        <input class="entrada" formControlName="codigo" placeholder="CINE5" autocomplete="off" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.codigo)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.codigo)" />
+        @if (campoInvalido(formularioSolicitud.controls.codigo)) {
+          <span class="error-campo">De 4 a 16 letras o números, sin espacios.</span>
+        }
       </label>
       <label class="campo">
         <span class="t-etiqueta">Descuento fijo (€)</span>
-        <input class="entrada" type="number" min="1" step="0.5" formControlName="descuentoFijo" />
+        <input class="entrada" type="number" min="1" step="0.5" formControlName="descuentoFijo" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.descuentoFijo)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.descuentoFijo)" />
+        @if (campoInvalido(formularioSolicitud.controls.descuentoFijo)) {
+          <span class="error-campo">El descuento debe ser de 1 € o más.</span>
+        }
       </label>
       <label class="campo">
         <span class="t-etiqueta">Desde</span>
-        <input class="entrada" type="date" formControlName="desde" />
+        <input class="entrada" type="date" formControlName="desde" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.desde)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.desde)" />
+        @if (campoInvalido(formularioSolicitud.controls.desde)) {
+          <span class="error-campo">Indica la fecha de inicio.</span>
+        }
       </label>
       <label class="campo">
         <span class="t-etiqueta">Hasta</span>
-        <input class="entrada" type="date" formControlName="hasta" />
+        <input class="entrada" type="date" formControlName="hasta" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.hasta)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.hasta)" />
+        @if (campoInvalido(formularioSolicitud.controls.hasta)) {
+          <span class="error-campo">Indica la fecha final.</span>
+        }
       </label>
       <label class="campo">
         <span class="t-etiqueta">Usos máximos</span>
-        <input class="entrada" type="number" min="1" formControlName="usosMax" />
+        <input class="entrada" type="number" min="1" formControlName="usosMax" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.usosMax)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.usosMax)" />
+        @if (campoInvalido(formularioSolicitud.controls.usosMax)) {
+          <span class="error-campo">Los usos máximos deben ser 1 o más.</span>
+        }
       </label>
       <label class="campo">
         <span class="t-etiqueta">Compra mínima (€)</span>
-        <input class="entrada" type="number" min="0" step="0.5" formControlName="minimoCompra" />
+        <input class="entrada" type="number" min="0" step="0.5" formControlName="minimoCompra" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.minimoCompra)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.minimoCompra)" />
+        @if (campoInvalido(formularioSolicitud.controls.minimoCompra)) {
+          <span class="error-campo">La compra mínima no puede ser negativa.</span>
+        }
       </label>
     </div>
     <label class="campo">
       <span class="t-etiqueta">Email destinatario</span>
-      <input class="entrada" type="email" formControlName="email" placeholder="cliente@ejemplo.com" [class.es-invalido]="formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid" [attr.aria-invalid]="!!(formularioSolicitud.controls.email.touched && formularioSolicitud.controls.email.invalid)" />
+      <input class="entrada" type="email" formControlName="email" placeholder="cliente@ejemplo.com" [class.es-invalido]="campoInvalido(formularioSolicitud.controls.email)" [attr.aria-invalid]="campoInvalido(formularioSolicitud.controls.email)" />
+      @if (campoInvalido(formularioSolicitud.controls.email)) {
+        <span class="error-campo">Introduce un email válido.</span>
+      }
     </label>
     <button type="submit" class="boton boton--primario">Generar para solicitud</button>
 
@@ -56,19 +80,25 @@
     <h2 class="t-titulo-3">Comprobador</h2>
     <label class="campo">
       <span class="t-etiqueta">Código</span>
-      <input class="entrada" formControlName="codigo" placeholder="CÓDIGO" autocomplete="off" />
+      <input class="entrada" formControlName="codigo" placeholder="CÓDIGO" autocomplete="off" [class.es-invalido]="campoInvalido(formularioComprobacion.controls.codigo)" [attr.aria-invalid]="campoInvalido(formularioComprobacion.controls.codigo)" />
+      @if (campoInvalido(formularioComprobacion.controls.codigo)) {
+        <span class="error-campo">Escribe el código del cupón.</span>
+      }
     </label>
     <label class="campo">
       <span class="t-etiqueta">Importe (€)</span>
-      <input class="entrada" type="number" min="0" step="0.01" formControlName="importe" />
+      <input class="entrada" type="number" min="0" step="0.01" formControlName="importe" [class.es-invalido]="campoInvalido(formularioComprobacion.controls.importe)" [attr.aria-invalid]="campoInvalido(formularioComprobacion.controls.importe)" />
+      @if (campoInvalido(formularioComprobacion.controls.importe)) {
+        <span class="error-campo">Introduce un importe de 0 € o más.</span>
+      }
     </label>
     <label class="campo">
       <span class="t-etiqueta">Email</span>
-      <input class="entrada" type="email" formControlName="email" autocomplete="email"
-        [class.es-invalido]="formularioComprobacion.controls.email.touched && formularioComprobacion.controls.email.invalid" [attr.aria-invalid]="!!(formularioComprobacion.controls.email.touched && formularioComprobacion.controls.email.invalid)" />
-      @if (formularioComprobacion.controls.email.touched && formularioComprobacion.controls.email.invalid) {
+      <input class="entrada" type="email" formControlName="email" autocomplete="email" [class.es-invalido]="campoInvalido(formularioComprobacion.controls.email)" [attr.aria-invalid]="campoInvalido(formularioComprobacion.controls.email)" />
+      @if (campoInvalido(formularioComprobacion.controls.email)) {
         <span class="error-campo">Introduce un email válido.</span>
       }
+
     </label>
     <button type="submit" class="boton boton--primario">Comprobar</button>
 

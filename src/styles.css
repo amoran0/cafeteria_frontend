@@ -363,10 +363,12 @@ textarea {
   border-color: var(--color-primario);
   box-shadow: var(--anillo-foco);
 }
-.entrada.es-invalido {
+.entrada.es-invalido,
+.selector.es-invalido {
   border-color: var(--color-peligro);
 }
-.entrada.es-invalido:focus {
+.entrada.es-invalido:focus,
+.selector.es-invalido:focus {
   box-shadow: 0 0 0 3px rgba(163, 58, 48, 0.14);
 }
 .selector {

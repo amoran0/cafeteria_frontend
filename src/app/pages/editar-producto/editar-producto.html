@@ -23,12 +23,15 @@
       </label>
       <label class="campo">
         <span class="t-etiqueta">Categoría</span>
-        <select class="selector" formControlName="categoriaId">
+        <select class="selector" formControlName="categoriaId" [class.es-invalido]="campoInvalido('categoriaId')" [attr.aria-invalid]="!!(campoInvalido('categoriaId'))">
           <option value="" disabled>Elige una categoría</option>
           @for (categoria of servicioProductos.categorias(); track categoria.id) {
             <option [value]="categoria.id">{{ categoria.nombre }}</option>
           }
         </select>
+        @if (campoInvalido('categoriaId')) {
+          <span class="error-campo">Elige una categoría.</span>
+        }
       </label>
       <label class="campo">
         <span class="t-etiqueta">Precio · IVA 10 % incluido</span>
@@ -90,7 +93,10 @@
 
     <label class="campo">
       <span class="t-etiqueta">Descripción</span>
-      <textarea class="entrada area-texto" rows="3" formControlName="descripcion"></textarea>
+      <textarea class="entrada area-texto" rows="3" formControlName="descripcion" [class.es-invalido]="campoInvalido('descripcion')" [attr.aria-invalid]="!!(campoInvalido('descripcion'))"></textarea>
+      @if (campoInvalido('descripcion')) {
+        <span class="error-campo">La descripción no puede superar los 280 caracteres.</span>
+      }
     </label>
 
     <div class="campo">
