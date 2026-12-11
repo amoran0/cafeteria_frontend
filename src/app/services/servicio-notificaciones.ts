@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-export interface Notificacion {
+interface Notificacion {
   id: number;
   titulo: string;
   texto: string;

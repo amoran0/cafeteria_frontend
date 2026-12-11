@@ -9,7 +9,7 @@ export type ParametrosConsulta = Record<
   string | number | boolean | (string | number)[] | null | undefined
 >;
 
-export class ErrorApi extends Error {
+class ErrorApi extends Error {
   constructor(
     message: string,
     readonly estado: number,

@@ -167,9 +167,9 @@ Se importa solo el SCSS de las piezas que se usan (`src/bootstrap.scss`), sin el
 
 ## Limitaciones conocidas
 
-- **Grupos de la carta** (Bebidas · Comida): la API no los envía; se asignan por id de categoría en `src/app/utils/presentacion.ts`. Una categoría nueva cae en «Comida» hasta que se añada allí.
 - **Datos del local** (dirección, teléfono, email y horario) en `src/app/utils/negocio.ts`: son de ejemplo.
 - Las opciones de cada línea (tipo de leche…) son orientativas: la API no las guarda.
 - El descuento de socio FitZone del carrito es una previsión: lo concede el servidor solo si la API de FitZone confirma que el DNI es de un socio activo.
 - El DNI que se pide al crear la cuenta no se guarda: la API de registro no lo admite. El descuento de socio se aplica escribiendo el DNI al confirmar el pedido.
+- El botón **«Añadir beneficio FitZone»** del perfil (`src/app/pages/informacion-seccion/informacion-seccion.html`) todavía no tiene funcionalidad.
 - No hay *widget del complejo* (datos en directo de la API de otro caso).

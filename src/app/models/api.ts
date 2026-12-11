@@ -76,7 +76,7 @@ export interface CategoriaApi {
 
 export type EstadoPedidoApi = 'PENDIENTE' | 'EN_PREPARACION' | 'LISTO' | 'ENTREGADO' | 'CANCELADO';
 
-export interface LineaPedidoApi {
+interface LineaPedidoApi {
   productoId: string;
   nombre: string;
   cantidad: number;
@@ -110,7 +110,7 @@ export interface PedidoPeticionApi {
   dniSocio?: string | null;
 }
 
-export type TipoCuponApi = 'FIJO' | 'PORCENTAJE';
+type TipoCuponApi = 'FIJO' | 'PORCENTAJE';
 
 export interface CuponApi {
   id: string;

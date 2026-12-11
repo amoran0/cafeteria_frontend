@@ -30,7 +30,7 @@ export abstract class Descuento {
   }
 }
 
-export class DescuentoPorcentaje extends Descuento {
+class DescuentoPorcentaje extends Descuento {
   constructor(
     origen: string,
     private readonly porcentaje: number,

@@ -12,7 +12,7 @@ export interface FiltrosCarta {
   alergenosExcluidos: string[];
 }
 
-export interface CatalogoFiltros {
+interface CatalogoFiltros {
   idsCategorias: string[];
   idAlergenoPorNombre: Map<string, string>;
 }
